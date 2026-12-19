@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0a1930">
+<title>کاربان | سامانه هوشمند حضور و غیاب</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a1930; --primary:#1e40af; --primary-2:#2563eb; --accent:#0ea5e9;
+  --success:#059669; --danger:#dc2626; --warning:#d97706;
+  --border:#e2e8f0; --radius:14px;
+  --shadow-sm:0 1px 3px rgba(10,25,48,.08);
+  --shadow:0 4px 20px rgba(10,25,48,.12);
+  --shadow-lg:0 20px 60px rgba(10,25,48,.25);
+}
+html,body{margin:0;padding:0}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg);color:#0f172a;font-size:14px;line-height:1.7;min-height:100vh}
+h1,h2,h3,h4{margin:0;font-weight:700}
+button,input,select,textarea{font-family:inherit}
+/* پوسته اداری و یکپارچه کاربان */
+:root{--primary:#173b70;--primary-2:#245a9b;--accent:#2f80b7;--radius:12px;--shadow-sm:0 1px 3px rgba(15,37,71,.06);--shadow:0 4px 16px rgba(15,37,71,.09)}
+.card,.stat-card{border-color:#dce4ee}
+.topbar{box-shadow:0 2px 8px rgba(15,37,71,.035)}
+.table thead th{background:#edf2f8;color:#233b5b}
+.btn{border-radius:8px}
+.nav-item{border-radius:8px}
+.field input,.field select,.field textarea{border-radius:8px}
+
+
+.auth-screen{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 20% 20%,rgba(37,99,235,.35),transparent 50%),radial-gradient(circle at 80% 80%,rgba(14,165,233,.25),transparent 50%),linear-gradient(135deg,#0a1930 0%,#0f2547 50%,#15325e 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.auth-box{position:relative;z-index:2;background:rgba(255,255,255,.98);backdrop-filter:blur(20px);border-radius:20px;padding:32px 28px;width:100%;max-width:440px;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.1)}
+.auth-logo{width:76px;height:76px;margin:0 auto 14px;background:linear-gradient(145deg,#082b67,#0755c7);border-radius:21px;display:grid;place-items:center;box-shadow:0 8px 22px rgba(30,64,175,.22);overflow:hidden}.auth-logo svg{width:62px;height:62px;display:block}
+.auth-box h1{font-size:22px;text-align:center;color:#0f2547}
+.auth-sub{color:#64748b;font-size:12.5px;text-align:center;margin:4px 0 20px}
+.auth-tabs{display:flex;gap:4px;background:#f1f5f9;border-radius:12px;padding:4px;margin-bottom:20px}
+.auth-tab{flex:1;padding:9px;border:0;border-radius:9px;background:transparent;color:#64748b;font-weight:600;font-size:13px;cursor:pointer}
+.auth-tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(10,25,48,.08)}
+.auth-form{display:none;flex-direction:column;gap:12px}
+.auth-form.active{display:flex}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:12px;color:#334155;font-weight:600}
+.field em{color:var(--danger);font-style:normal}
+.field input,.field select,.field textarea{padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;background:#f8fafc;font-size:13.5px;color:#0f172a;outline:none;width:100%}
+.field input:focus,.field select:focus{border-color:var(--primary-2);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.btn-block{width:100%}
+
+.captcha-box{display:flex;gap:8px;background:#f1f5f9;border-radius:10px;padding:8px;border:1.5px dashed #cbd5e1}
+.captcha-canvas-wrap{flex:1;border-radius:8px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#1e40af;min-height:48px}
+.captcha-canvas-wrap canvas{width:100%;height:48px;display:block}
+.captcha-box input{width:110px;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;background:#fff;font-size:15px;font-weight:700;letter-spacing:3px;text-align:center;font-family:monospace;direction:ltr}
+
+.form-msg{font-size:12.5px;padding:9px 12px;border-radius:9px;display:none}
+.form-msg.error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;display:block}
+.form-msg.success{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;display:block}
+
+
+.cloud-badge{position:fixed;top:10px;right:10px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;z-index:3000;box-shadow:0 2px 8px rgba(5,150,105,.4);display:flex;align-items:center;gap:5px}
+.cloud-badge.offline{background:linear-gradient(135deg,#dc2626,#ef4444)}
+.cloud-badge.checking{background:linear-gradient(135deg,#d97706,#f59e0b)}
+
+.app{display:flex;min-height:100vh;background:#f1f5f9}
+.sidebar{width:262px;flex-shrink:0;position:sticky;top:0;height:100vh;background:linear-gradient(180deg,#0a1930 0%,#0f2547 50%,#132a4d 100%);color:#cbd5e1;display:flex;flex-direction:column;padding:18px 14px}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 6px 18px;border-bottom:1px solid rgba(59,130,246,.15)}
+.brand-logo{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#082b67,#0755c7);box-shadow:0 4px 12px rgba(0,0,0,.18);overflow:hidden}.brand-logo svg{width:38px;height:38px;display:block}
+.brand h1{font-size:13px;color:#fff}
+.brand span{font-size:11px;color:#7dd3fc}
+.nav{display:flex;flex-direction:column;gap:5px;margin-top:18px;flex:1;overflow-y:auto}
+.nav::-webkit-scrollbar{width:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 13px;border:0;border-radius:10px;background:transparent;color:#94a3b8;font-size:13px;cursor:pointer;text-align:right;transition:.18s;width:100%}
+.nav-item .ic{font-size:15px;width:20px;text-align:center}
+.nav-item:hover{background:rgba(59,130,246,.12);color:#e0f2fe}
+.nav-item.active{background:linear-gradient(90deg,rgba(30,64,175,.95),rgba(14,165,233,.7));color:#fff}
+.sidebar-footer{border-top:1px solid rgba(59,130,246,.15);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.user-box{display:flex;align-items:center;gap:10px;background:rgba(59,130,246,.1);border-radius:10px;padding:8px 10px;border:1px solid rgba(59,130,246,.15)}
+.user-avatar{width:36px;height:36px;background:linear-gradient(135deg,#1e40af,#0ea5e9);border-radius:10px;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
+.user-info{flex:1;min-width:0}
+.user-info strong{display:block;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-info span{font-size:10.5px;color:#7dd3fc}
+.today-box{background:rgba(59,130,246,.08);border-radius:10px;padding:10px 12px;text-align:center;border:1px solid rgba(59,130,246,.12)}
+.today-box span{display:block;font-size:10.5px;color:#94a3b8}
+.today-box strong{display:block;font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:#f1f5f9}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 26px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.topbar h2{font-size:17px;color:#0f2547}
+.topbar p{margin:2px 0 0;font-size:12px;color:#64748b}
+.clock-chip{background:linear-gradient(135deg,#0f2547,#15325e);border:1px solid rgba(59,130,246,.2);border-radius:10px;padding:8px 16px;font-size:12.5px;color:#e0f2fe;white-space:nowrap}
+.clock-chip b{color:#7dd3fc}
+.content{padding:20px 26px 40px;flex:1}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px 20px;margin-bottom:18px;border:1px solid var(--border)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.card-head h3{font-size:14.5px;color:#0f2547}
+.badge{background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:600}
+.hint{font-size:11.5px;color:#64748b;margin:10px 0 0}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.stat-card{background:#fff;border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm);border:1px solid var(--border)}
+.stat-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:19px;color:#fff;flex-shrink:0}
+.stat-icon.blue{background:linear-gradient(135deg,#1e40af,#3b82f6)}
+.stat-icon.green{background:linear-gradient(135deg,#047857,#10b981)}
+.stat-icon.orange{background:linear-gradient(135deg,#b45309,#f59e0b)}
+.stat-icon.purple{background:linear-gradient(135deg,#6d28d9,#8b5cf6)}
+.stat-icon.cyan{background:linear-gradient(135deg,#0e7490,#06b6d4)}
+.stat-card span{display:block;font-size:11.5px;color:#64748b}
+.stat-card strong{display:block;font-size:19px;color:#0f2547}
+
+.form{display:flex;flex-direction:column;gap:12px}
+.fields-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+
+.btn{border:0;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover:not(:disabled){background:#1e3a8a}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-ghost{background:#f1f5f9;color:#334155;border:1px solid var(--border)}
+.btn-ghost:hover{background:#e2e8f0}
+.btn.small{padding:7px 14px;font-size:12px}
+.btn-icon{border:0;background:#fef2f2;color:var(--danger);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:13px}
+.btn-icon:hover{background:#fee2e2}
+
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+.table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px;background:#fff}
+.table thead th{background:#f8fafc;color:#334155;font-weight:700;font-size:12px;padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border)}
+.table tbody td{padding:9px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.table tbody tr:hover{background:#f8fafc}
+.empty{text-align:center;color:#64748b;padding:24px 10px!important;font-size:12.5px}
+
+.people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.person-card{border:1.5px solid var(--border);border-radius:12px;padding:13px;background:#fff;display:flex;flex-direction:column;gap:10px}
+.person-card.is-in{border-color:#86efac;background:linear-gradient(180deg,#f0fdf4,#fff)}
+.pc-top{display:flex;align-items:center;gap:11px}
+.avatar{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1e40af;font-weight:700;font-size:16px;flex-shrink:0}
+.pc-info{min-width:0}
+.pc-info strong{display:block;font-size:13.5px;color:#0f2547}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{background:#f1f5f9;color:#475569;border-radius:6px;padding:1px 7px;font-size:10.5px}
+.role-chip{font-weight:600}
+.pc-status{font-size:12px;color:#475569;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%}
+.dot.ok{background:#22c55e}
+.dot.off{background:#cbd5e1}
+.pc-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pc-actions .btn{padding:8px;font-size:12px}
+
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.filter-actions{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1;margin-top:4px}
+.search-box input{padding:9px 14px;border:1.5px solid var(--border);border-radius:10px;background:#f8fafc;font-size:12.5px;outline:none;min-width:220px}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:1050px){.grid-2{grid-template-columns:1fr}}
+.chart-box{position:relative;height:250px}
+
+.monthly-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.monthly-kpi{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:13px}
+.monthly-kpi span{display:block;color:#64748b;font-size:11px}
+.monthly-kpi strong{display:block;color:#0f2547;font-size:19px;margin-top:3px}
+.report-note{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:10px 12px;font-size:11.5px;margin-top:10px}
+.monthly-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+
+
+.modal-overlay{position:fixed;inset:0;background:rgba(10,25,48,.6);display:flex;align-items:center;justify-content:center;z-index:2000;padding:20px}
+.modal{background:#fff;border-radius:16px;padding:20px;max-width:480px;width:100%;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-head h3{font-size:15px;color:#0f2547}
+
+.toasts{position:fixed;left:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:9999}
+.toast{background:#0a1930;color:#fff;padding:12px 20px;border-radius:10px;font-size:12.5px;border-right:4px solid var(--primary-2);max-width:340px}
+.toast.ok{border-right-color:#10b981}
+.toast.warn{border-right-color:#f59e0b}
+.toast.err{border-right-color:#ef4444}
+
+.tag-archived{background:#ede9fe;color:#6d28d9;border-radius:6px;padding:1px 7px;font-size:10.5px}
+
+.loader-overlay{position:fixed;inset:0;background:rgba(7,20,40,.88);backdrop-filter:blur(5px);z-index:5000;display:none;align-items:center;justify-content:center;padding:20px}
+.loader-overlay.show{display:flex}
+.loader-panel{width:min(390px,100%);padding:30px 24px 26px;background:#fff;border:1px solid #dbe5f1;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.28);display:flex;align-items:center;flex-direction:column;gap:12px;text-align:center}
+.loader-brand-mark{width:48px;height:48px;border-radius:13px;background:linear-gradient(145deg,#082b67,#0755c7);color:#fff;display:grid;place-items:center;font-size:25px;font-weight:800;box-shadow:0 6px 16px rgba(30,64,175,.22)}
+.loader-spinner{width:42px;height:42px;border:4px solid #e6eef8;border-top-color:#1e40af;border-left-color:#0ea5e9;border-radius:50%;animation:spin .8s linear infinite;margin:4px 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-title{font-size:15px;font-weight:800;color:#0f2547}
+.loader-text{color:#1e40af;font-size:13px;font-weight:700}
+.loader-subtext{color:#64748b;font-size:11px}
+@media(prefers-reduced-motion:reduce){.loader-spinner{animation-duration:2s}}
+
+/* بخش Firebase */
+.mega-status{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;font-size:12.5px;margin-bottom:12px}
+.mega-status.connected{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.mega-status.disconnected{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.mega-status.checking{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.mega-file{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:#fff}
+.mega-file-info{flex:1;min-width:0}
+.mega-file-name{font-size:12px;font-weight:600;color:#0f2547;direction:ltr;text-align:left}
+.mega-file-meta{font-size:10.5px;color:#64748b}
+.mega-file-actions{display:flex;gap:4px}
+.mega-progress{width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;margin-top:6px}
+.mega-progress-bar{height:100%;background:linear-gradient(90deg,#1e40af,#0ea5e9);width:0%;transition:width .3s}
+
+@media(max-width:900px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;padding:14px}
+  .nav{flex-direction:row;overflow-x:auto;margin-top:12px;gap:6px;padding-bottom:4px}
+  .nav-item{white-space:nowrap;width:auto;padding:8px 12px}
+  .sidebar-footer{display:none}
+  .content{padding:14px}
+  .topbar{padding:12px 16px;flex-direction:column;align-items:flex-start;gap:8px}
+}
+@media print{
+  .sidebar,.topbar,.filters,.no-print,.btn,.btn-icon,.auth-screen,.modal-overlay,.cloud-badge,.loader-overlay{display:none!important}
+  .app{display:block}
+  .content{padding:0}
+  .card{box-shadow:none;border:1px solid #ddd}
+  .table{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<div class="loader-overlay" id="loader" role="status" aria-live="polite" aria-hidden="true">
+  <div class="loader-panel">
+    <div class="loader-brand-mark" aria-hidden="true">ک</div>
+    <div class="loader-spinner" aria-hidden="true"></div>
+    <div class="loader-title">سامانه هوشمند کاربان</div>
+    <div class="loader-text" id="loaderText">در حال بررسی اطلاعات ورود...</div>
+    <div class="loader-subtext">لطفاً تا تکمیل فرایند، صفحه را نبندید.</div>
+  </div>
+</div>
+
+<div class="cloud-badge checking" id="cloudBadge">⏳ اتصال به ابر...</div>
+
+<!-- صفحه احراز هویت -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo" aria-label="لوگوی کاربان"><svg viewBox="0 0 100 100" role="img" aria-hidden="true"><circle cx="58" cy="43" r="29" fill="none" stroke="#8bd5ff" stroke-width="5"/><path d="M58 20v7M58 43l16-13M58 43l-2 17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M18 72c10-2 17-10 22-22 4-10 10-18 20-22-5 10-7 20-7 29 0 10-5 18-14 23H18z" fill="#fff"/><path d="M16 78c23 14 57 10 72-12" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/><circle cx="39" cy="20" r="8" fill="#fff"/></svg></div>
+    <h1>کاربان</h1>
+    <p class="auth-sub">سامانه هوشمند حضور و غیاب با فضای ابری Firebase</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="login">ورود</button>
+      <button class="auth-tab" data-auth-tab="register">ثبت‌نام</button>
+    </div>
+
+    <form id="loginForm" class="auth-form active" autocomplete="off">
+      <label class="field">
+        <span>ایمیل <em>*</em></span>
+        <input id="loginUser" type="email" required autocomplete="username" placeholder="name@example.com">
+      </label>
+      <label class="field">
+        <span>رمز عبور <em>*</em></span>
+        <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••">
+      </label>
+      <div class="field">
+        <span>کد امنیتی <em>*</em></span>
+        <div class="captcha-box">
+          <div class="captcha-canvas-wrap" id="loginCaptchaWrap" onclick="loadCaptcha('login')"></div>
+          <input id="loginCaptchaInput" required placeholder="کد" maxlength="6">
+        </div>
+      </div>
+      <div id="loginMsg" class="form-msg"></div>
+      <button type="submit" class="btn btn-primary btn-block">ورود به سامانه</button>
+      <p class="hint" style="text-align:center">ورود مدیر با ایمیل و رمز عبور حساب Firebase انجام می‌شود.</p>
+    </form>
+
+    <form id="registerForm" class="auth-form" autocomplete="off">
+      <label class="field"><span>نام <em>*</em></span><input id="regName" required></label>
+      <div class="fields-grid">
+        <label class="field"><span>سمت <em>*</em></span>
+          <select id="regRole" required>
+            <option value="حسابرس">حسابرس</option>
+            <option value="حسابرس ارشد">حسابرس ارشد</option>
+            <option value="سرپرست پروژه">سرپرست پروژه</option>
+            <option value="مدیر فنی پروژه">مدیر فنی پروژه</option>
+          </select>
+        </label>
+        <label class="field"><span>نام کاربری <em>*</em></span><input id="regUser" required></label>
+      </div>
+      <label class="field"><span>شماره تماس</span><input id="regPhone"></label>
+      <label class="field"><span>ایمیل <em>*</em></span><input id="regEmail" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+      <label class="field"><span>رمز عبور <em>*</em></span><input id="regPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر"></label>
+      <label class="field"><span>تکرار رمز عبور <em>*</em></span><input id="regPasswordConfirm" type="password" required minlength="8" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کنید"></label>
+      <div class="field">
+        <span>کد امنیتی <em>*</em></span>
+        <div class="captcha-box">
+          <div class="captcha-canvas-wrap" id="regCaptchaWrap" onclick="loadCaptcha('reg')"></div>
+          <input id="regCaptchaInput" required placeholder="کد" maxlength="6">
+        </div>
+      </div>
+      <div id="registerMsg" class="form-msg"></div>
+      <button type="submit" class="btn btn-primary btn-block">ثبت‌نام</button>
+    </form>
+
+  </div>
+</div>
+
+<!-- برنامه اصلی -->
+<div class="app" id="app" style="display:none">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo" aria-label="لوگوی کاربان"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="58" cy="43" r="29" fill="none" stroke="#8bd5ff" stroke-width="5"/><path d="M58 20v7M58 43l16-13M58 43l-2 17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M18 72c10-2 17-10 22-22 4-10 10-18 20-22-5 10-7 20-7 29 0 10-5 18-14 23H18z" fill="#fff"/><path d="M16 78c23 14 57 10 72-12" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/><circle cx="39" cy="20" r="8" fill="#fff"/></svg></div>
+      <div><h1>کاربان</h1><span id="brandRole">—</span></div>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button class="nav-item active" data-tab="dashboard"><span class="ic">📊</span> داشبورد</button>
+      <button class="nav-item" data-tab="attendance"><span class="ic">🕒</span> ثبت تردد</button>
+      <button class="nav-item" data-tab="leave"><span class="ic">🏖️</span> مرخصی</button>
+      <button class="nav-item admin-only" data-tab="people"><span class="ic">👤</span> افراد</button>
+      <button class="nav-item admin-only" data-tab="users"><span class="ic">👥</span> کاربران</button>
+      <button class="nav-item admin-only" data-tab="projects"><span class="ic">📁</span> پروژه‌ها</button>
+      <button class="nav-item admin-only" data-tab="shifts"><span class="ic">🔄</span> شیفت‌ها</button>
+      <button class="nav-item admin-only" data-tab="fields"><span class="ic">🧩</span> فیلدها</button>
+      <button class="nav-item" data-tab="report"><span class="ic">📄</span> گزارش‌ها</button>
+      <button class="nav-item admin-only" data-tab="archive"><span class="ic">🗄️</span> آرشیو</button>
+      <button class="nav-item" data-tab="settings"><span class="ic">⚙️</span> تنظیمات</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-box">
+        <div class="user-avatar" id="sideAvatar">؟</div>
+        <div class="user-info"><strong id="sideUserName">—</strong><span id="sideUserRole">—</span></div>
+        <button class="btn-icon" onclick="logout()" style="background:rgba(239,68,68,.15);color:#fca5a5">⏻</button>
+      </div>
+      <div class="today-box"><span id="sideDate">—</span><strong id="sideClock">۰۰:۰۰:۰۰</strong></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h2 id="pageTitle">داشبورد</h2><p id="pageSub">خلاصه امروز</p></div>
+      <div class="clock-chip">📅 <b id="topDate">—</b> &nbsp;|&nbsp; ⏰ <b id="topClock">۰۰:۰۰:۰۰</b></div>
+    </header>
+    <div class="content">
+
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon blue">👥</div><div><span>کل افراد</span><strong id="stPeople">۰</strong></div></div>
+          <div class="stat-card"><div class="stat-icon green">✅</div><div><span>حاضر</span><strong id="stPresent">۰</strong></div></div>
+          <div class="stat-card"><div class="stat-icon cyan">🕒</div><div><span>تردد امروز</span><strong id="stToday">۰</strong></div></div>
+          <div class="stat-card"><div class="stat-icon orange">⏰</div><div><span>تأخیر</span><strong id="stLate">۰</strong></div></div>
+          <div class="stat-card"><div class="stat-icon purple">🏖️</div><div><span>مرخصی در انتظار</span><strong id="stLeave">۰</strong></div></div>
+          <div class="stat-card"><div class="stat-icon green">📈</div><div><span>اضافه‌کاری</span><strong id="stOvertime">۰۰:۰۰</strong></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>📊 تردد ۷ روز اخیر</h3></div><div class="chart-box"><canvas id="chartWeekly"></canvas></div></div>
+          <div class="card"><div class="card-head"><h3>🎖️ توزیع سمت‌ها</h3></div><div class="chart-box"><canvas id="chartRoles"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>آخرین ترددهای امروز</h3><button class="btn btn-ghost small" onclick="go('attendance')">ثبت تردد</button></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>نام</th><th>سمت</th><th>ورود</th><th>خروج</th><th>مدت</th><th>تأخیر</th><th>اضافه‌کاری</th><th>وضعیت</th></tr></thead>
+              <tbody id="dashTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-attendance">
+        <div class="card">
+          <div class="card-head"><h3>ثبت ورود و خروج</h3><div class="search-box"><input id="attSearch" placeholder="🔍 جستجو..."></div></div>
+          <div class="people-grid" id="peopleGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>ترددهای امروز</h3><span class="badge" id="todayCount">۰ رکورد</span></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>#</th><th>نام</th><th>سمت</th><th>پروژه</th><th>ورود</th><th>خروج</th><th>مدت</th><th>تأخیر</th><th>اضافه‌کاری</th><th class="no-print">عملیات</th></tr></thead>
+              <tbody id="todayTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-leave">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>درخواست مرخصی</h3></div>
+            <form id="leaveForm" class="form">
+              <label class="field"><span>فرد <em>*</em></span><select id="leavePerson" required></select></label>
+              <div class="fields-grid">
+                <label class="field"><span>از <em>*</em></span><input id="leaveFrom" required placeholder="1403/05/12"></label>
+                <label class="field"><span>تا <em>*</em></span><input id="leaveTo" required placeholder="1403/05/14"></label>
+              </div>
+              <label class="field"><span>نوع <em>*</em></span>
+                <select id="leaveType" required>
+                  <option value="استحقاقی">استحقاقی</option>
+                  <option value="استعلاجی">استعلاجی</option>
+                  <option value="بدون حقوق">بدون حقوق</option>
+                  <option value="مأموریت">مأموریت</option>
+                </select>
+              </label>
+              <label class="field"><span>توضیحات</span><input id="leaveNote"></label>
+              <div class="form-actions"><button type="submit" class="btn btn-primary">ثبت</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>درخواست‌ها</h3><span class="badge" id="leaveCount">۰</span></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>#</th><th>نام</th><th>از</th><th>تا</th><th>نوع</th><th>توضیحات</th><th>وضعیت</th><th>جزئیات تصمیم</th><th>عملیات</th></tr></thead>
+                <tbody id="leaveTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-people">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>افزودن فرد</h3></div>
+            <form id="personForm" class="form">
+              <label class="field"><span>نام <em>*</em></span><input id="pName" required></label>
+              <label class="field"><span>سمت <em>*</em></span>
+                <select id="pRole" required>
+                  <option value="حسابرس">حسابرس</option>
+                  <option value="حسابرس ارشد">حسابرس ارشد</option>
+                  <option value="سرپرست پروژه">سرپرست پروژه</option>
+                  <option value="مدیر فنی پروژه">مدیر فنی پروژه</option>
+                </select>
+              </label>
+              <label class="field"><span>شیفت <em>*</em></span><select id="pShift" required></select></label>
+              <label class="field"><span>پروژه‌ها</span><div id="pProjectsList" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#f8fafc;border-radius:10px;min-height:44px"></div></label>
+              <div class="fields-grid">
+                <p class="hint" style="grid-column:1/-1">برای ساخت حساب ورود این فرد، از تب «ثبت‌نام» با ایمیل استفاده کنید.</p>
+              </div>
+              <div id="dynamicFields" class="fields-grid"></div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary">ثبت</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>لیست افراد</h3><span class="badge" id="peopleCount">۰</span></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>#</th><th>نام</th><th>سمت</th><th>شیفت</th><th>پروژه‌ها</th><th>عملیات</th></tr></thead>
+                <tbody id="peopleTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-users">
+        <div class="card">
+          <div class="card-head"><h3>👥 کاربران</h3><div class="search-box"><input id="userSearch" placeholder="🔍 جستجو..."></div></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>#</th><th>نام</th><th>سمت</th><th>نام کاربری</th><th>وضعیت</th><th>شیفت</th><th>پروژه‌ها</th><th>عملیات</th></tr></thead>
+              <tbody id="usersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-projects">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3 id="projectFormTitle">افزودن پروژه</h3></div>
+            <form id="projectForm" class="form">
+              <input type="hidden" id="projId">
+              <label class="field"><span>نام <em>*</em></span><input id="projName" required></label>
+              <div class="fields-grid">
+                <label class="field"><span>کد</span><input id="projCode"></label>
+                <label class="field"><span>کارفرما</span><input id="projClient"></label>
+              </div>
+              <div class="fields-grid">
+                <label class="field"><span>شروع</span><input id="projStart" placeholder="1403/01/01"></label>
+                <label class="field"><span>پایان</span><input id="projEnd" placeholder="1403/12/29"></label>
+              </div>
+              <label class="field"><span>وضعیت</span>
+                <select id="projStatus">
+                  <option value="فعال">فعال</option>
+                  <option value="پایان یافته">پایان یافته</option>
+                  <option value="متوقف">متوقف</option>
+                </select>
+              </label>
+              <label class="field"><span>توضیحات</span><textarea id="projDesc" rows="2"></textarea></label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="projSubmitBtn">افزودن</button>
+                <button type="button" class="btn btn-ghost" onclick="resetProjectForm()" id="projCancelBtn" style="display:none">انصراف</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>پروژه‌ها</h3><span class="badge" id="projectsCount">۰</span></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>#</th><th>نام</th><th>کد</th><th>وضعیت</th><th>اعضا</th><th>عملیات</th></tr></thead>
+                <tbody id="projectsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-shifts">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>تعریف شیفت</h3></div>
+            <form id="shiftForm" class="form">
+              <label class="field"><span>نام <em>*</em></span><input id="sName" required></label>
+              <div class="fields-grid">
+                <label class="field"><span>شروع <em>*</em></span><input id="sStart" type="time" required value="08:00"></label>
+                <label class="field"><span>پایان <em>*</em></span><input id="sEnd" type="time" required value="17:00"></label>
+              </div>
+              <div class="fields-grid">
+                <label class="field"><span>مهلت تأخیر (دقیقه)</span><input id="sGrace" type="number" value="15" min="0"></label>
+                <label class="field"><span>مهلت شروع اضافه‌کاری پس از پایان شیفت (دقیقه)</span><input id="sOvertimeGrace" type="number" value="0" min="0"></label>
+              </div>
+              <div class="field"><span>روزهای کاری این شیفت</span><div style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 0">
+                <label><input type="checkbox" name="sWorkday" value="6" checked> شنبه</label>
+                <label><input type="checkbox" name="sWorkday" value="0" checked> یکشنبه</label>
+                <label><input type="checkbox" name="sWorkday" value="1" checked> دوشنبه</label>
+                <label><input type="checkbox" name="sWorkday" value="2" checked> سه‌شنبه</label>
+                <label><input type="checkbox" name="sWorkday" value="3" checked> چهارشنبه</label>
+                <label><input type="checkbox" name="sWorkday" value="4" checked> پنجشنبه</label>
+                <label><input type="checkbox" name="sWorkday" value="5"> جمعه</label>
+              </div></div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary">افزودن</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>شیفت‌ها</h3><span class="badge" id="shiftsCount">۰</span></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>#</th><th>نام</th><th>شروع</th><th>پایان</th><th>مهلت تأخیر</th><th>روزهای کاری</th><th>مهلت اضافه‌کاری</th><th>عملیات</th></tr></thead>
+                <tbody id="shiftsTable"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="card-head"><h3>تعطیلات اختصاصی / رسمی</h3></div>
+            <p class="hint">تاریخ‌ها را به صورت شمسی و هر تاریخ را در یک خط وارد کنید؛ نمونه: ۱۴۰۵/۰۱/۰۱. این تاریخ‌ها برای همه شیفت‌ها تعطیل محسوب می‌شوند.</p>
+            <label class="field"><span>فهرست تاریخ‌های تعطیل</span><textarea id="shiftHolidays" rows="5" placeholder="۱۴۰۵/۰۱/۰۱&#10;۱۴۰۵/۰۱/۰۲"></textarea></label>
+            <div class="form-actions"><button type="button" class="btn btn-primary" onclick="saveShiftCalendar()">ذخیره تقویم تعطیلات</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-fields">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>تعریف فیلد</h3></div>
+            <form id="fieldForm" class="form">
+              <label class="field"><span>عنوان <em>*</em></span><input id="fTitle" required></label>
+              <div class="form-actions"><button class="btn btn-primary" type="submit">افزودن</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>فیلدها</h3><span class="badge" id="fieldsCount">۰</span></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>#</th><th>عنوان</th><th>عملیات</th></tr></thead>
+                <tbody id="fieldsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-report">
+        <div class="card">
+          <div class="card-head"><h3>📊 گزارش کارکرد ماهانه پرسنل</h3><span class="badge">گزارش اختصاصی هر کارمند</span></div>
+          <div class="monthly-filters">
+            <label class="field"><span>کارمند</span><select id="mPerson" required></select></label>
+            <label class="field"><span>سال شمسی</span><input id="mYear" type="number" min="1300" max="1500" step="1"></label>
+            <label class="field"><span>ماه</span><select id="mMonth"></select></label>
+            <div class="filter-actions" style="grid-column:1/-1">
+              <button type="button" class="btn btn-primary" onclick="renderMonthlyReport()">نمایش گزارش</button>
+              <button type="button" class="btn btn-success" onclick="exportMonthlyExcel()">📤 دریافت Excel</button>
+              <button type="button" class="btn btn-danger" onclick="exportMonthlyPDF()">🖨️ دریافت PDF</button>
+            </div>
+          </div>
+          <div class="report-note">مبنای محاسبه غیبت، روزهای کاری شیفت تخصیص‌یافته به کارمند است. جمعه فقط در صورت انتخاب مدیر روز کاری محسوب می‌شود. تاریخ‌های ثبت‌شده در تقویم تعطیلات، برای همه شیفت‌ها تعطیل‌اند. مرخصی‌های تأییدشده از غیبت کسر می‌شوند؛ کارکرد روز جاری تا ثبت خروج موقت است.</div>
+        </div>
+        <div class="card" id="monthlyReportPrintArea">
+          <div class="card-head"><h3 id="monthlyReportTitle">خلاصه کارکرد ماهانه</h3><span class="badge" id="monthlyReportMeta">—</span></div>
+          <div class="monthly-kpis">
+            <div class="monthly-kpi"><span>مجموع ساعات کارکرد</span><strong id="mTotalWork">۰۰:۰۰</strong></div>
+            <div class="monthly-kpi"><span>روزهای حضور</span><strong id="mPresentDays">۰</strong></div>
+            <div class="monthly-kpi"><span>روزهای غیبت</span><strong id="mAbsentDays">۰</strong></div>
+            <div class="monthly-kpi"><span>مرخصی تأییدشده</span><strong id="mLeaveDays">۰</strong></div>
+            <div class="monthly-kpi"><span>مجموع تأخیر</span><strong id="mLateTotal">۰۰:۰۰</strong></div>
+            <div class="monthly-kpi"><span>مجموع اضافه‌کاری</span><strong id="mOvertimeTotal">۰۰:۰۰</strong></div>
+          </div>
+          <div class="card-head" style="margin-top:12px"><h3>جزئیات روزانه</h3><span class="badge" id="mDailyCount">—</span></div>
+          <div class="table-wrap">
+            <table class="table"><thead><tr><th>تاریخ</th><th>روز هفته</th><th>اولین ورود</th><th>آخرین خروج</th><th>مجموع کارکرد</th><th>تأخیر</th><th>اضافه‌کاری</th><th>وضعیت</th></tr></thead><tbody id="monthlyReportBody"><tr><td colspan="8" class="empty">برای مشاهده گزارش، ماه و کارمند را انتخاب کنید.</td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>فیلتر گزارش تردد</h3></div>
+          <div class="filters">
+            <label class="field"><span>فرد</span><select id="rPerson"><option value="">همه</option></select></label>
+            <label class="field"><span>سمت</span><select id="rRole"><option value="">همه</option></select></label>
+            <label class="field"><span>از</span><input id="rFrom"></label>
+            <label class="field"><span>تا</span><input id="rTo"></label>
+            <label class="field"><span>جستجو</span><input id="rText"></label>
+            <div class="filter-actions">
+              <button class="btn btn-primary" onclick="renderReport()">اعمال</button>
+              <button class="btn btn-ghost" onclick="resetFilters()">حذف</button>
+              <button class="btn btn-ghost" onclick="setTodayFilter()">امروز</button>
+              <button class="btn btn-success" onclick="exportExcel()">📤 Excel</button>
+              <button class="btn btn-success" onclick="exportCSV()">CSV</button>
+              <button class="btn btn-danger" onclick="exportPDF()">🖨️ PDF</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="reportPrintArea">
+          <div class="card-head"><h3>نتیجه</h3><span class="badge" id="reportSummary">—</span></div>
+          <div class="table-wrap">
+            <table class="table"><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-archive">
+        <div class="card">
+          <div class="card-head"><h3>🗄️ آرشیو</h3><span class="badge" id="archCount">۰</span></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>#</th><th>نام</th><th>تاریخ</th><th>ورود</th><th>خروج</th><th>آرشیو در</th><th>عملیات</th></tr></thead>
+              <tbody id="archTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-settings">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>☁️ پشتیبان‌گیری ابری (Firebase)</h3></div>
+            <div id="megaStatus" class="mega-status checking">⏳ در حال بررسی اتصال به Firebase...</div>
+            <div id="megaStorage" style="font-size:11.5px;color:#64748b;margin-bottom:12px"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="uploadToMega()" id="btnUploadMega">⬆ آپلود به Firebase</button>
+              <button class="btn btn-success" onclick="downloadFromMega()" id="btnDownloadMega">⬇ دانلود از Firebase</button>
+              <button class="btn btn-ghost" onclick="refreshMegaStatus()">🔄 بررسی اتصال</button>
+            </div>
+            <div class="mega-progress" id="megaProgress" style="display:none">
+              <div class="mega-progress-bar" id="megaProgressBar"></div>
+            </div>
+            <div id="megaMessage" class="hint" style="margin-top:10px"></div>
+            <div class="divider" style="margin:16px 0;text-align:center;font-size:11px;color:#64748b">— پشتیبان‌های موجود در ابر —</div>
+            <div id="megaBackupsList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>پشتیبان محلی</h3></div>
+            <p class="hint" style="margin-top:0">پشتیبان از localStorage مرورگر</p>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="backupLocal()">⬇ دریافت فایل JSON</button>
+              <button class="btn btn-ghost" onclick="document.getElementById('restoreFile').click()">⬆ بازیابی</button>
+              <input type="file" id="restoreFile" accept="application/json" style="display:none" onchange="restoreLocal(event)">
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>تغییر رمز</h3></div>
+            <form id="passForm" class="form">
+              <label class="field"><span>رمز فعلی <em>*</em></span><input id="oldPass" type="password" required></label>
+              <label class="field"><span>رمز جدید <em>*</em></span><input id="newPass" type="password" required minlength="6"></label>
+              <label class="field"><span>تکرار <em>*</em></span><input id="newPass2" type="password" required></label>
+              <div class="form-actions"><button class="btn btn-primary" type="submit">تغییر</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>پاک‌سازی</h3></div>
+            <p class="hint" style="margin-top:0">این عمل قابل بازگشت نیست.</p>
+            <div class="form-actions"><button class="btn btn-danger" onclick="clearAll()">🗑 پاک کردن همه داده‌ها</button></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- مودال‌ها -->
+<div class="modal-overlay" id="editModal" style="display:none">
+  <div class="modal">
+    <div class="modal-head"><h3>✏️ ویرایش رکورد</h3><button class="btn-icon" onclick="closeEditModal()">✕</button></div>
+    <form id="editForm" class="form">
+      <input type="hidden" id="editId">
+      <label class="field"><span>فرد</span><input id="editPerson" disabled></label>
+      <div class="fields-grid">
+        <label class="field"><span>ورود</span><input id="editIn" type="time" step="1" required></label>
+        <label class="field"><span>خروج</span><input id="editOut" type="time" step="1"></label>
+      </div>
+      <label class="field"><span>دلیل</span><input id="editReason"></label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">ذخیره</button>
+        <button type="button" class="btn btn-ghost" onclick="closeEditModal()">انصراف</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="userEditModal" style="display:none">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head"><h3>✏️ ویرایش کاربر</h3><button class="btn-icon" onclick="closeUserEdit()">✕</button></div>
+    <form id="userEditForm" class="form">
+      <input type="hidden" id="uePersonId">
+      <label class="field"><span>نام <em>*</em></span><input id="ueName" required></label>
+      <div class="fields-grid">
+        <label class="field"><span>سمت <em>*</em></span>
+          <select id="ueRole" required>
+            <option value="حسابرس">حسابرس</option>
+            <option value="حسابرس ارشد">حسابرس ارشد</option>
+            <option value="سرپرست پروژه">سرپرست پروژه</option>
+            <option value="مدیر فنی پروژه">مدیر فنی پروژه</option>
+          </select>
+        </label>
+        <label class="field"><span>شیفت</span><select id="ueShift"></select></label>
+      </div>
+      <label class="field"><span>نام کاربری</span><input id="ueUsername"></label>
+      <label class="field"><span>رمز جدید</span><input id="uePassword" type="password" placeholder="تغییر رمز از بخش تنظیمات حساب"></label>
+      <div class="field"><span>پروژه‌ها</span><div id="ueProjectsList" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#f8fafc;border-radius:10px;min-height:44px"></div></div>
+      <div id="ueFieldsArea" class="fields-grid"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">ذخیره</button>
+        <button type="button" class="btn btn-ghost" onclick="closeUserEdit()">انصراف</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* Firebase configuration */
+const firebaseConfig = {
+  apiKey: "AIzaSyBtyTml7cpKods7KNjj3LeDEx44-gIV7Jo",
+  authDomain: "roshd-attendance.firebaseapp.com",
+  projectId: "roshd-attendance",
+  storageBucket: "roshd-attendance.firebasestorage.app",
+  messagingSenderId: "645131986730",
+  appId: "1:645131986730:web:1f245a8295c36d14542053",
+  measurementId: "G-9SVDLVJCNF"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const fbAuth = firebase.auth();
+const fbDb = firebase.firestore();
+fbDb.enablePersistence({ synchronizeTabs: true }).catch(err => console.warn('Firestore offline persistence:', err.code || err.message));
+const CLOUD_STATE_REF = fbDb.collection('appData').doc('main');
+let cloudReady = false;
+let cloudSaveTimer = null;
+let cloudSyncing = false;
+let personalAttendanceKnown = new Set();
+let personalAttendanceOpen = new Set();
+let personalLeavesKnown = new Set();
+let registeringFirebaseUser = false;
+</script>
+<script>
+/* Firebase cloud storage is configured above. Personal attendance and leave data are stored under users/{uid}; shared appData is admin-only. */
+const Firebase_BRIDGE_URL = '';
+
+const LS_KEY = 'roshd_offline_v3';
+const SESSION_KEY = 'roshd_offline_session';
+const ROLES = ['حسابرس','حسابرس ارشد','سرپرست پروژه','مدیر فنی پروژه'];
+const ROLE_COLORS = {'حسابرس':'#3b82f6','حسابرس ارشد':'#8b5cf6','سرپرست پروژه':'#f59e0b','مدیر فنی پروژه':'#10b981'};
+const WEEKDAYS = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+
+let currentUser = null;
+let state = { users: [], people: [], records: [], shifts: [], fields: [], leaves: [], projects: [], holidays: [] };
+let loginCaptchaCode = null;
+let registerCaptchaCode = null;
+let megaConnected = false;
+let megaStatus = { connected: false, storageUsed: 0, storageTotal: 0 };
+
+const $  = (s,r=document) => r.querySelector(s);
+const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const pad2 = n => String(n).padStart(2,'0');
+const FA_D = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+const AR_D = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const faNum = v => String(v).replace(/\d/g, d => FA_D[+d]);
+const enNum = v => String(v).replace(/[۰-۹]/g, d => FA_D.indexOf(d)).replace(/[٠-٩]/g, d => AR_D.indexOf(d));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+
+function toJalali(gy, gm, gd) {
+  const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+  let jy = (gy <= 1600) ? 0 : 979; gy -= (gy <= 1600) ? 621 : 1600;
+  const gy2 = (gm > 2) ? (gy + 1) : gy;
+  let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+  jy += 33 * Math.floor(days / 12053); days %= 12053;
+  jy += 4 * Math.floor(days / 1461); days %= 1461;
+  if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+  const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+  return [jy, jm, jd];
+}
+function jalaliOfTs(ts) { const d = new Date(ts); const [jy, jm, jd] = toJalali(d.getFullYear(), d.getMonth() + 1, d.getDate()); return `${jy}/${pad2(jm)}/${pad2(jd)}`; }
+const todayJ = () => jalaliOfTs(Date.now());
+function normalizeJDate(s) { s = enNum(String(s || '').trim()).replace(/[^\d\/\-]/g, '').replace(/-/g, '/'); if (!s) return ''; const p = s.split('/').filter(Boolean); if (!p.length) return ''; return `${p[0].padStart(4,'0')}/${(p[1] || '1').padStart(2,'0')}/${(p[2] || '1').padStart(2,'0')}`; }
+function timePlain(ts) { if (!ts) return ''; const d = new Date(ts); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; }
+const fmtTime = ts => ts ? faNum(timePlain(ts)) : '—';
+function durPlain(ms) { if (!ms || ms < 0) return '00:00'; const m = Math.floor(ms / 60000); return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`; }
+const fmtDur = ms => faNum(durPlain(ms));
+function parseHM(hm) { const [h,m] = (hm || '00:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); }
+function calcAttendance(record, shift) {
+  const r = { late: 0, early: 0, overtime: 0 };
+  if (!shift || !record.inTs) return r;
+  const inDate = new Date(record.inTs);
+  const inMin = inDate.getHours() * 60 + inDate.getMinutes();
+  const startMin = parseHM(shift.start), endMin = parseHM(shift.end), grace = shift.grace || 0;
+  if (inMin > startMin + grace) r.late = inMin - startMin;
+  if (record.outTs) {
+    const outDate = new Date(record.outTs);
+    const outMin = outDate.getHours() * 60 + outDate.getMinutes();
+    if (outMin < endMin) r.early = endMin - outMin;
+    else if (outMin > endMin + Number(shift.overtimeGrace || 0)) r.overtime = outMin - endMin - Number(shift.overtimeGrace || 0);
+  }
+  return r;
+}
+function minToHM(min) { if (!min || min <= 0) return '00:00'; return `${pad2(Math.floor(min / 60))}:${pad2(min % 60)}`; }
+const fmtMin = min => faNum(minToHM(min));
+
+function toast(msg, type = 'ok') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('hide'); setTimeout(() => t.remove(), 320); }, 3000);
+}
+function showLoader(show = true, message = 'در حال بارگذاری اطلاعات...') {
+  const el = $('#loader');
+  if (!el) return;
+  el.classList.toggle('show', !!show);
+  el.setAttribute('aria-hidden', show ? 'false' : 'true');
+  const label = $('#loaderText');
+  if (label && show) label.textContent = message;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Firebase Bridge API
+   ══════════════════════════════════════════════════════════════ */
+async function megaFetch() { throw new Error('اتصال Firebase غیرفعال است؛ اطلاعات در Firebase ذخیره می‌شود.'); }
+async function refreshMegaStatus() {
+  const statusEl = $('#megaStatus');
+  const badge = $('.cloud-badge');
+  const connected = !!(fbAuth && fbAuth.currentUser);
+  if (statusEl) { statusEl.className = connected ? 'mega-status connected' : 'mega-status disconnected'; statusEl.textContent = connected ? '☁️ اتصال Firebase برقرار است' : '☁️ برای همگام‌سازی وارد شوید'; }
+  if (badge) { badge.className = connected ? 'cloud-badge online' : 'cloud-badge offline'; badge.textContent = connected ? '☁️ فضای ابری متصل' : '☁️ آفلاین'; }
+  return connected;
+}
+async function loadMegaBackups() { const el = $('#megaBackupsList'); if (el) el.innerHTML = '<p class="hint">پشتیبان‌گیری ابری به‌صورت خودکار در Firebase انجام می‌شود.</p>'; }
+async function uploadToMega() { await cloudSaveNow(); toast('اطلاعات در Firebase ذخیره شد', 'ok'); }
+async function downloadFromMega() { await loadCloudState(); renderAll(); toast('اطلاعات از Firebase دریافت شد', 'ok'); }
+async function downloadSpecificBackup() { toast('نسخه‌های پشتیبان مستقل در این نسخه فعال نیستند.', 'warn'); }
+async function deleteBackup() { toast('مدیریت نسخه‌های پشتیبان مستقل در این نسخه فعال نیست.', 'warn'); }
+
+/* ══════════════════════════════════════════════════════════════
+   LocalStorage
+   ══════════════════════════════════════════════════════════════ */
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      Object.keys(state).forEach(k => { if (d[k] !== undefined) state[k] = d[k]; });
+    }
+    // Remove legacy client-side password hashes; Firebase Authentication owns credentials now.
+    state.users = (state.users || []).map(({password, ...u}) => u);
+    if (!state.shifts.length) state.shifts.push({ id: 'shift-default', name: 'شیفت پیش‌فرض', start: '08:00', end: '17:00', grace: 15, overtimeGrace: 0, workdays: [0,1,2,3,4,6] });
+    state.holidays = Array.isArray(state.holidays) ? state.holidays : [];
+    state.shifts = state.shifts.map(sh => ({ ...sh, overtimeGrace: Number(sh.overtimeGrace || 0), workdays: Array.isArray(sh.workdays) ? sh.workdays : [0,1,2,3,4,6] }));
+    if (!state.projects.length) state.projects.push({ id: 'proj-default', name: 'پروژه نمونه', code: 'SAMPLE-001', status: 'فعال', createdAt: Date.now() });
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch (e) { console.warn('Load error:', e); }
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch (e) { toast('خطا در ذخیره محلی', 'err'); }
+  if (cloudReady && fbAuth.currentUser) {
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(() => cloudSaveNow().catch(e => toast('خطای همگام‌سازی ابری: ' + e.message, 'err')), 700);
+  }
+}
+function personalCollection(name) {
+  if (!fbAuth.currentUser) throw new Error('ابتدا وارد حساب کاربری شوید.');
+  return fbDb.collection('users').doc(fbAuth.currentUser.uid).collection(name);
+}
+async function cloudSavePersonal() {
+  if (!fbAuth.currentUser || isAdmin()) return;
+  const uidValue = fbAuth.currentUser.uid;
+  const attendanceRef = personalCollection('attendance');
+  const leavesRef = personalCollection('leaves');
+  // شناسه اسناد هنگام ورود یک‌بار دریافت می‌شود؛ برای هر ذخیره دیگر روی تک‌تک سوابق get نمی‌زنیم.
+  for (const r of (state.records || [])) {
+    if (r.personId !== currentUser.personId) continue;
+    const ref = attendanceRef.doc(r.id);
+    if (!personalAttendanceKnown.has(r.id)) {
+      const data = { ...r, uid: uidValue, personId: currentUser.personId };
+      delete data._ownerUid;
+      await ref.set(data);
+      personalAttendanceKnown.add(r.id);
+      if (r.outTs == null) personalAttendanceOpen.add(r.id);
+    } else if (personalAttendanceOpen.has(r.id) && r.outTs != null) {
+      await ref.update({ outTs: r.outTs });
+      personalAttendanceOpen.delete(r.id);
+    }
+  }
+  // درخواست مرخصی جدید فقط یک‌بار نوشته می‌شود؛ تصمیم مدیر در مسیر مستقل خودش ثبت می‌شود.
+  for (const l of (state.leaves || [])) {
+    if (l.personId !== currentUser.personId || l.uid !== uidValue || personalLeavesKnown.has(l.id)) continue;
+    const data = { ...l, uid: uidValue, personId: currentUser.personId };
+    delete data._ownerUid;
+    await leavesRef.doc(l.id).set(data);
+    personalLeavesKnown.add(l.id);
+  }
+}
+async function cloudSaveNow() {
+  if (!fbAuth.currentUser) throw new Error('ابتدا وارد حساب کاربری شوید.');
+  cloudSyncing = true;
+  try {
+    if (!isAdmin()) { await cloudSavePersonal(); return; }
+    await CLOUD_STATE_REF.set({ state, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy: fbAuth.currentUser.uid });
+  } finally { cloudSyncing = false; }
+}
+async function loadPersonalState(profile, uidValue) {
+  state = { users: [{ id: uidValue, username: profile.username || (profile.email || '').split('@')[0], email: profile.email, role: 'user', personId: profile.personId, displayName: profile.displayName }], people: [], records: [], shifts: [{ id: 'shift-default', name: 'شیفت پیش‌فرض', start: '08:00', end: '17:00', grace: 15, overtimeGrace: 0, workdays: [0,1,2,3,4,6] }], holidays: [], fields: [], leaves: [], projects: [] };
+  const person = { id: profile.personId, name: profile.displayName || profile.email, role: profile.personRole || 'حسابرس', shiftId: 'shift-default', fields: { 'شماره تماس': profile.phone || '', 'ایمیل': profile.email || '' }, projectIds: [], createdAt: profile.createdAt || Date.now() };
+  if (person.id) state.people = [person];
+  const [attendanceSnap, leavesSnap] = await Promise.all([personalCollection('attendance').get(), personalCollection('leaves').get()]);
+  state.records = attendanceSnap.docs.map(d => ({ id: d.id, ...d.data(), _ownerUid: uidValue }));
+  state.leaves = leavesSnap.docs.map(d => ({ id: d.id, ...d.data(), uid: uidValue, _ownerUid: uidValue }));
+  personalAttendanceKnown = new Set(attendanceSnap.docs.map(d => d.id));
+  personalAttendanceOpen = new Set(attendanceSnap.docs.filter(d => (d.data() || {}).outTs == null).map(d => d.id));
+  personalLeavesKnown = new Set(leavesSnap.docs.map(d => d.id));
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  cloudReady = true;
+}
+async function loadCloudState() {
+  if (!fbAuth.currentUser || !isAdmin()) return;
+  const snap = await CLOUD_STATE_REF.get();
+  if (snap.exists && snap.data().state) {
+    const cloudState = snap.data().state;
+    Object.keys(state).forEach(k => { if (cloudState[k] !== undefined) state[k] = cloudState[k]; });
+  } else {
+    await CLOUD_STATE_REF.set({ state, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy: fbAuth.currentUser.uid });
+  }
+  // Personal records created by employees are kept in private per-user subcollections.
+  // Avoid collectionGroup queries: fetch each employee's private subcollections
+  // after loading the employee list. This works with explicit nested Firestore rules.
+  const usersSnap = await fbDb.collection('users').get();
+  const personalAttendanceDocs = [];
+  const personalLeaveDocs = [];
+  // درخواست‌ها در دسته‌های کوچک اجرا می‌شوند تا هنگام ورود مدیر، جهش هم‌زمان شبکه ایجاد نشود.
+  const userDocs = usersSnap.docs;
+  const batchSize = 8;
+  for (let i = 0; i < userDocs.length; i += batchSize) {
+    const batch = userDocs.slice(i, i + batchSize);
+    await Promise.all(batch.map(async userDoc => {
+      const [attendanceSnap, leavesSnap] = await Promise.all([
+        userDoc.ref.collection('attendance').get(),
+        userDoc.ref.collection('leaves').get()
+      ]);
+      attendanceSnap.docs.forEach(d => personalAttendanceDocs.push({ doc: d, ownerUid: userDoc.id }));
+      leavesSnap.docs.forEach(d => personalLeaveDocs.push({ doc: d, ownerUid: userDoc.id }));
+    }));
+  }
+  usersSnap.docs.forEach(doc => {
+    const profile = doc.data();
+    const profileUid = doc.id;
+    if (!state.users.some(u => u.id === profileUid)) state.users.push({ id: profileUid, uid: profileUid, username: profile.username || (profile.email || '').split('@')[0], email: profile.email, role: profile.role || 'user', personId: profile.personId || null, displayName: profile.displayName || profile.email, active: profile.active === true });
+    else {
+      const localUser = state.users.find(u => u.id === profileUid);
+      localUser.active = profile.active === true;
+      localUser.email = profile.email || localUser.email;
+    }
+    if (profile.personId && !state.people.some(person => person.id === profile.personId)) {
+      state.people.push({ id: profile.personId, name: profile.displayName || profile.email || 'کاربر', role: profile.personRole || 'حسابرس', shiftId: state.shifts[0]?.id || 'shift-default', fields: { 'شماره تماس': profile.phone || '', 'ایمیل': profile.email || '' }, projectIds: [], createdAt: profile.createdAt || Date.now() });
+    }
+  });
+  const personalRecords = personalAttendanceDocs.map(x => ({ id: x.doc.id, ...x.doc.data(), _ownerUid: x.ownerUid }));
+  const personalLeaves = personalLeaveDocs.map(x => ({ id: x.doc.id, ...x.doc.data(), uid: x.ownerUid, _ownerUid: x.ownerUid }));
+  const personalIds = new Set(personalRecords.map(r => r.id));
+  state.records = (state.records || []).filter(r => !personalIds.has(r.id)).concat(personalRecords);
+  const leaveIds = new Set(personalLeaves.map(l => l.id));
+  state.leaves = (state.leaves || []).filter(l => !leaveIds.has(l.id)).concat(personalLeaves);
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  cloudReady = true;
+}
+function getSession() { return null; }
+function setSession() {}
+function clearSession() {}
+
+/* ══════════════════════════════════════════════════════════════
+   Captcha
+   ══════════════════════════════════════════════════════════════ */
+function generateCaptchaCode() { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = ''; for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)]; return code; }
+function drawCaptcha(canvas, code) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width = 180, H = canvas.height = 48;
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#1e40af'); grad.addColorStop(1, '#0ea5e9');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 60; i++) { ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.4})`; ctx.beginPath(); ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 1.5, 0, Math.PI * 2); ctx.fill(); }
+  ctx.font = 'bold 26px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 4;
+  for (let i = 0; i < code.length; i++) {
+    const x = 25 + i * 30, y = H / 2 + (Math.random() - 0.5) * 8;
+    ctx.save(); ctx.translate(x, y); ctx.rotate((Math.random() - 0.5) * 0.4); ctx.fillText(code[i], 0, 0); ctx.restore();
+  }
+}
+function loadCaptcha(type) {
+  const wrap = document.getElementById(type === 'login' ? 'loginCaptchaWrap' : 'regCaptchaWrap');
+  if (!wrap) return;
+  const code = generateCaptchaCode();
+  const canvas = document.createElement('canvas');
+  canvas.style.width = '100%'; canvas.style.height = '48px';
+  drawCaptcha(canvas, code);
+  wrap.innerHTML = ''; wrap.appendChild(canvas);
+  if (type === 'login') loginCaptchaCode = code;
+  else registerCaptchaCode = code;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Auth
+   ══════════════════════════════════════════════════════════════ */
+async function ensureProfileInState(profile, uidValue) {
+  let changed = false;
+  if (profile.personId && !state.people.some(p => p.id === profile.personId)) {
+    const shiftId = state.shifts[0]?.id || 'shift-default';
+    state.people.push({ id: profile.personId, name: profile.displayName || profile.email || 'کاربر', role: profile.personRole || 'حسابرس', shiftId, fields: { 'شماره تماس': profile.phone || '', 'ایمیل': profile.email || '' }, projectIds: [], createdAt: profile.createdAt || Date.now() });
+    changed = true;
+  }
+  if (!state.users.some(u => u.id === uidValue)) {
+    state.users.push({ id: uidValue, username: profile.username || (profile.email || '').split('@')[0], email: profile.email, role: profile.role || 'user', personId: profile.personId || null, displayName: profile.displayName || profile.email, createdAt: profile.createdAt || Date.now() });
+    changed = true;
+  }
+  if (changed) await cloudSaveNow();
+}
+async function login(email, password) {
+  try {
+    // بارگذاری اطلاعات فقط در onAuthStateChanged انجام می‌شود تا درخواست‌های تکراری حذف شوند.
+    await fbAuth.signInWithEmailAndPassword(email, password);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, msg: firebaseAuthError(e) };
+  }
+}
+function firebaseAuthError(e) {
+  const code = e && e.code;
+  const map = { 'auth/invalid-credential':'ایمیل یا رمز عبور نادرست است.', 'auth/user-not-found':'حسابی با این ایمیل پیدا نشد.', 'auth/wrong-password':'رمز عبور اشتباه است.', 'auth/invalid-email':'فرمت ایمیل معتبر نیست.', 'auth/too-many-requests':'تلاش‌های ناموفق زیاد بوده؛ کمی بعد دوباره امتحان کنید.', 'auth/email-already-in-use':'این ایمیل قبلاً ثبت شده است.', 'auth/weak-password':'رمز عبور باید حداقل ۶ کاراکتر باشد.', 'auth/network-request-failed':'ارتباط اینترنت برقرار نیست.' };
+  return map[code] || (e && e.message ? e.message : 'خطا در احراز هویت');
+}
+async function register(data) {
+  if (!data.name || data.name.trim().length < 3) return { ok: false, msg: 'نام حداقل ۳ حرف باشد.' };
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(data.username)) return { ok: false, msg: 'نام کاربری نامعتبر است.' };
+  if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return {ok:false,msg:'ایمیل معتبر وارد کنید.'};
+  if (!data.password || data.password.length < 8) return {ok:false,msg:'رمز عبور باید حداقل ۸ کاراکتر باشد.'};
+  if (data.password !== data.passwordConfirm) return {ok:false,msg:'رمز عبور و تکرار آن یکسان نیستند.'};
+  if (state.users.some(u => u.username === data.username)) return { ok: false, msg: 'نام کاربری تکراری است.' };
+  try {
+    registeringFirebaseUser = true;
+    const cred = await fbAuth.createUserWithEmailAndPassword(data.email, data.password);
+    const personId = cred.user.uid; // شناسه پرسنلی به UID احراز هویت Firebase متصل است و قابل جعل برای فرد دیگر نیست.
+    const profile = { uid: cred.user.uid, email: data.email, username: data.username, role: 'user', personId, displayName: data.name.trim(), personRole: data.role || 'حسابرس', phone: data.phone || '', active: false, createdAt: Date.now() };
+    await fbDb.collection('users').doc(cred.user.uid).set(profile);
+    await fbAuth.signOut();
+    currentUser = null; cloudReady = false;
+    return { ok: true, username: data.username };
+  } catch (e) {
+    if (fbAuth.currentUser) { try { await fbAuth.signOut(); } catch (_) {} }
+    return {ok:false,msg:firebaseAuthError(e)};
+  } finally {
+    registeringFirebaseUser = false;
+  }
+}
+async function logout() { if (!confirm('خارج می‌شوید؟')) return; cloudReady = false; currentUser = null; await fbAuth.signOut(); location.reload(); }
+function restoreSession() { return false; }
+const isAdmin = () => currentUser && currentUser.role === 'admin';
+function applyRoleUI() {
+  $$('.admin-only').forEach(el => el.style.display = isAdmin() ? '' : 'none');
+  if (currentUser) {
+    const p = state.people.find(x => x.id === currentUser.personId);
+    const roleLabel = isAdmin() ? 'مدیر سیستم' : (p ? p.role : 'کاربر');
+    const displayName = p ? p.name : (currentUser.displayName || currentUser.username);
+    $('#brandRole').textContent = roleLabel;
+    $('#sideUserName').textContent = displayName;
+    $('#sideUserRole').textContent = roleLabel;
+    $('#sideAvatar').textContent = (displayName.charAt(0) || '؟');
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Navigation & Render
+   ══════════════════════════════════════════════════════════════ */
+const TITLES = { dashboard:['داشبورد','خلاصه امروز'], attendance:['ثبت تردد','ورود و خروج'], leave:['مرخصی','مدیریت درخواست‌ها'], people:['افراد','مدیریت پرسنل'], users:['کاربران','مدیریت کاربران'], projects:['پروژه‌ها','مدیریت پروژه‌ها'], shifts:['شیفت‌ها','تعریف شیفت'], fields:['فیلدها','فیلدهای سفارشی'], report:['گزارش‌ها','گزارش کامل'], archive:['آرشیو','اطلاعات آرشیو'], settings:['تنظیمات','مدیریت حساب'] };
+function go(tab) {
+  const adminTabs = ['people','users','projects','shifts','fields','archive'];
+  if (adminTabs.includes(tab) && !isAdmin()) { toast('به این بخش دسترسی ندارید.', 'err'); return; }
+  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+  const t = TITLES[tab] || ['',''];
+  $('#pageTitle').textContent = t[0]; $('#pageSub').textContent = t[1];
+  if (tab === 'report') { renderPersonOptions(); renderReport(); renderMonthlyReport(); }
+  if (tab === 'dashboard') renderCharts();
+}
+
+function renderAll() {
+  renderDashboard(); renderAttendance(); renderTodayTable(); renderPeopleTable();
+  renderShifts(); renderFields(); renderLeaveForm(); renderLeaveTable();
+  renderArchive(); renderPersonOptions(); renderReport(); renderMonthlyReport(); applyRoleUI();
+  if (isAdmin()) { renderUsersTable(); renderProjects(); }
+}
+function getShift(shiftId) { return state.shifts.find(s => s.id === shiftId) || state.shifts[0]; }
+
+function renderDashboard() {
+  const today = todayJ();
+  const todays = state.records.filter(r => r.dateJ === today && !r.archived);
+  const present = new Set(state.records.filter(r => !r.outTs && !r.archived).map(r => r.personId)).size;
+  let lateCount = 0, overtimeMin = 0;
+  todays.forEach(r => { const shift = r.shiftSnapshot || getShift(state.people.find(p => p.id === r.personId)?.shiftId); const c = calcAttendance(r, shift); if (c.late > 0) lateCount++; overtimeMin += c.overtime; });
+  $('#stPeople').textContent = faNum(state.people.length);
+  $('#stPresent').textContent = faNum(present);
+  $('#stToday').textContent = faNum(todays.length);
+  $('#stLate').textContent = faNum(lateCount);
+  $('#stLeave').textContent = faNum(state.leaves.filter(l => l.status === 'در انتظار').length);
+  $('#stOvertime').textContent = fmtMin(overtimeMin);
+  const rows = todays.slice().sort((a,b) => b.inTs - a.inTs).slice(0,8);
+  const tb = $('#dashTable');
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="8" class="empty">امروز ترددی ثبت نشده</td></tr>`; return; }
+  tb.innerHTML = rows.map(r => {
+    const shift = r.shiftSnapshot || getShift(); const c = calcAttendance(r, shift);
+    return `<tr>
+      <td><strong>${esc(r.personName)}</strong></td>
+      <td><span class="chip role-chip" style="background:${ROLE_COLORS[r.role]||'#94a3b8'}22;color:${ROLE_COLORS[r.role]||'#475569'}">${esc(r.role||'—')}</span></td>
+      <td>${fmtTime(r.inTs)}</td>
+      <td>${r.outTs ? fmtTime(r.outTs) : '—'}</td>
+      <td>${r.outTs ? fmtDur(r.outTs - r.inTs) : 'حاضر'}</td>
+      <td>${c.late > 0 ? `<span style="color:#dc2626">${fmtMin(c.late)}</span>` : '—'}</td>
+      <td>${c.overtime > 0 ? `<span style="color:#16a34a">${fmtMin(c.overtime)}</span>` : '—'}</td>
+      <td>${r.outTs ? '<span class="chip" style="background:#dcfce7;color:#166534">تکمیل</span>' : '<span class="chip" style="background:#fef3c7;color:#92400e">حاضر</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAttendance() {
+  const q = enNum($('#attSearch').value.trim()).toLowerCase();
+  let list = state.people;
+  if (!isAdmin()) list = list.filter(p => p.id === currentUser.personId);
+  list = list.filter(p => { if (!q) return true; const hay = (p.name + ' ' + (p.role || '') + ' ' + Object.values(p.fields || {}).join(' ')).toLowerCase(); return hay.includes(q); });
+  const grid = $('#peopleGrid');
+  if (!list.length) { grid.innerHTML = '<div class="empty" style="grid-column:1/-1">فردی یافت نشد</div>'; return; }
+  grid.innerHTML = list.map(p => {
+    const open = state.records.find(r => r.personId === p.id && !r.outTs && !r.archived);
+    const projs = (p.projectIds || []).map(pid => state.projects.find(x => x.id === pid)?.name).filter(Boolean);
+    const chips = projs.length ? projs.map(n => `<span class="chip">📁 ${esc(n)}</span>`).join('') : '';
+    return `<div class="person-card ${open ? 'is-in' : ''}">
+      <div class="pc-top">
+        <div class="avatar">${esc((p.name.trim().charAt(0) || '؟'))}</div>
+        <div class="pc-info"><strong>${esc(p.name)}</strong>
+          <div class="chips"><span class="chip role-chip" style="background:${ROLE_COLORS[p.role]||'#94a3b8'}22;color:${ROLE_COLORS[p.role]||'#475569'}">${esc(p.role || '—')}</span>${chips}</div>
+        </div>
+      </div>
+      <div class="pc-status">${open ? `<span class="dot ok"></span> حاضر از ${fmtTime(open.inTs)}` : `<span class="dot off"></span> خارج`}</div>
+      <div class="pc-actions">
+        <button class="btn btn-success" ${open ? 'disabled' : ''} onclick="clockIn('${p.id}')">ورود</button>
+        <button class="btn btn-danger" ${open ? '' : 'disabled'} onclick="clockOut('${p.id}')">خروج</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTodayTable() {
+  const today = todayJ();
+  const rows = state.records.filter(r => r.dateJ === today && !r.archived).sort((a,b) => b.inTs - a.inTs);
+  $('#todayCount').textContent = faNum(rows.length) + ' رکورد';
+  const tb = $('#todayTable');
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="10" class="empty">امروز ترددی ثبت نشده</td></tr>`; return; }
+  tb.innerHTML = rows.map((r,i) => {
+    const shift = r.shiftSnapshot || getShift(); const c = calcAttendance(r, shift);
+    const proj = state.projects.find(p => p.id === r.projectId);
+    return `<tr>
+      <td>${faNum(i+1)}</td>
+      <td><strong>${esc(r.personName)}</strong></td>
+      <td><span class="chip role-chip" style="background:${ROLE_COLORS[r.role]||'#94a3b8'}22;color:${ROLE_COLORS[r.role]||'#475569'}">${esc(r.role||'—')}</span></td>
+      <td>${proj ? `<span class="chip">${esc(proj.name)}</span>` : '—'}</td>
+      <td>${fmtTime(r.inTs)}</td>
+      <td>${r.outTs ? fmtTime(r.outTs) : '<span class="chip" style="background:#fef3c7;color:#92400e">حاضر</span>'}</td>
+      <td>${r.outTs ? fmtDur(r.outTs - r.inTs) : '—'}</td>
+      <td>${c.late > 0 ? `<span style="color:#dc2626">${fmtMin(c.late)}</span>` : '—'}</td>
+      <td>${c.overtime > 0 ? `<span style="color:#16a34a">${fmtMin(c.overtime)}</span>` : '—'}</td>
+      <td class="no-print">
+        <button class="btn-icon" onclick="openEditModal('${r.id}')" ${isAdmin()?'':'disabled'}>✏️</button>
+        <button class="btn-icon" onclick="archiveRecord('${r.id}')" ${isAdmin()?'':'disabled'}>📦</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPeopleTable() {
+  const tb = $('#peopleTable');
+  $('#peopleCount').textContent = faNum(state.people.length);
+  if (!state.people.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">فردی ثبت نشده</td></tr>`; return; }
+  tb.innerHTML = state.people.map((p,i) => {
+    const shift = getShift(p.shiftId);
+    const projs = (p.projectIds || []).map(pid => state.projects.find(x => x.id === pid)?.name).filter(Boolean);
+    return `<tr>
+      <td>${faNum(i+1)}</td>
+      <td><strong>${esc(p.name)}</strong></td>
+      <td><span class="chip role-chip" style="background:${ROLE_COLORS[p.role]||'#94a3b8'}22;color:${ROLE_COLORS[p.role]||'#475569'}">${esc(p.role)}</span></td>
+      <td>${esc(shift?.name || '—')}</td>
+      <td>${projs.length ? projs.map(n => `<span class="chip">${esc(n)}</span>`).join('') : '—'}</td>
+      <td class="no-print">
+        <button class="btn btn-ghost small" onclick="openUserEdit('${p.id}')">✏️</button>
+        <button class="btn btn-danger small" onclick="deleteUser('${p.id}', '${esc(p.name).replace(/'/g, "\\'")}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderUsersTable() {
+  const tbody = $('#usersTable'); if (!tbody) return;
+  const search = ($('#userSearch')?.value || '').toLowerCase();
+  const filtered = state.people.filter(u => !search || u.name.toLowerCase().includes(search));
+  if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="8" class="empty">کاربری یافت نشد</td></tr>`; return; }
+  tbody.innerHTML = filtered.map((u, i) => {
+    const user = state.users.find(x => x.personId === u.id);
+    const shift = state.shifts.find(s => s.id === u.shiftId);
+    const projNames = (u.projectIds || []).map(pid => state.projects.find(x => x.id === pid)?.name).filter(Boolean);
+    return `<tr>
+      <td>${faNum(i+1)}</td>
+      <td><strong>${esc(u.name)}</strong></td>
+      <td><span class="chip role-chip" style="background:${ROLE_COLORS[u.role]||'#94a3b8'}22;color:${ROLE_COLORS[u.role]||'#475569'}">${esc(u.role)}</span></td>
+      <td>${user ? '<code>' + esc(user.username) + '</code>' : '—'}</td>
+      <td>${user ? (user.active ? '<span class="chip" style="background:#dcfce7;color:#166534">فعال</span>' : '<span class="chip" style="background:#fef3c7;color:#92400e">در انتظار</span>') : 'بدون حساب'}</td>
+      <td>${shift ? esc(shift.name) : '—'}</td>
+      <td>${projNames.length ? projNames.map(n => `<span class="chip">${esc(n)}</span>`).join('') : '—'}</td>
+      <td class="no-print">
+        ${user ? `<button class="btn ${user.active ? 'btn-danger' : 'btn-success'} small" onclick="setUserActive('${user.id}', ${!user.active})">${user.active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button>` : '—'}
+        <button class="btn btn-ghost small" onclick="openUserEdit('${u.id}')">✏️</button>
+        <button class="btn btn-danger small" onclick="deleteUser('${u.id}', '${esc(u.name).replace(/'/g, "\\'")}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function setUserActive(userId, active) {
+  if (!isAdmin()) { toast('فقط مدیر مجاز است.', 'err'); return; }
+  const target = state.users.find(u => u.id === userId);
+  if (!target || userId === fbAuth.currentUser.uid) { toast('تغییر وضعیت این حساب مجاز نیست.', 'warn'); return; }
+  try {
+    await fbDb.collection('users').doc(userId).update({ active: !!active, updatedAt: Date.now(), updatedBy: fbAuth.currentUser.uid });
+    target.active = !!active;
+    save(); renderUsersTable();
+    toast(active ? 'حساب کاربر فعال شد.' : 'حساب کاربر غیرفعال شد.', 'ok');
+  } catch (e) { toast('خطا در تغییر وضعیت کاربر: ' + e.message, 'err'); }
+}
+
+function renderShifts() {
+  const sel = $('#pShift');
+  if (sel) sel.innerHTML = state.shifts.map(s => `<option value="${s.id}">${esc(s.name)} (${s.start}-${s.end})</option>`).join('');
+  const tb = $('#shiftsTable');
+  $('#shiftsCount').textContent = faNum(state.shifts.length);
+  tb.innerHTML = state.shifts.map((s,i) => `
+    <tr>
+      <td>${faNum(i+1)}</td><td><strong>${esc(s.name)}</strong></td><td>${faNum(s.start)}</td><td>${faNum(s.end)}</td>
+      <td>${faNum(s.grace)} دقیقه</td><td>${(s.workdays || [0,1,2,3,4,6]).map(d=>WEEKDAYS[d]).join('، ')}</td><td>${faNum(s.overtimeGrace || 0)} دقیقه</td>
+      <td class="no-print"><button class="btn-icon" onclick="delShift('${s.id}')">🗑</button></td>
+    </tr>`).join('') || `<tr><td colspan="8" class="empty">شیفتی نیست</td></tr>`;
+  const holidayInput = $('#shiftHolidays'); if (holidayInput && document.activeElement !== holidayInput) holidayInput.value = (state.holidays || []).join('\n');
+}
+
+function renderFields() {
+  const dyn = $('#dynamicFields');
+  if (dyn) dyn.innerHTML = state.fields.map(f => `<label class="field"><span>${esc(f.title)}</span><input type="text" data-ftitle="${esc(f.title)}"></label>`).join('');
+  const tb = $('#fieldsTable');
+  $('#fieldsCount').textContent = faNum(state.fields.length);
+  tb.innerHTML = state.fields.map((f,i) => `<tr><td>${faNum(i+1)}</td><td><strong>${esc(f.title)}</strong></td><td class="no-print"><button class="btn-icon" onclick="delField('${f.id}')">🗑</button></td></tr>`).join('') || `<tr><td colspan="3" class="empty">فیلدی نیست</td></tr>`;
+}
+
+function renderLeaveForm() {
+  const sel = $('#leavePerson'); if (!sel) return;
+  const list = isAdmin() ? state.people : state.people.filter(p => p.id === currentUser.personId);
+  sel.innerHTML = list.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.role)})</option>`).join('');
+  if (!isAdmin()) sel.disabled = true;
+}
+
+function renderLeaveTable() {
+  const tb = $('#leaveTable');
+  let list = state.leaves;
+  if (!isAdmin()) list = list.filter(l => l.personId === currentUser.personId);
+  list = list.slice().sort((a,b) => b.requestedAt - a.requestedAt);
+  $('#leaveCount').textContent = faNum(list.length);
+  if (!list.length) { tb.innerHTML = `<tr><td colspan="9" class="empty">درخواستی نیست</td></tr>`; return; }
+  tb.innerHTML = list.map((l,i) => {
+    const badge = l.status === 'تأیید شده' ? 'background:#dcfce7;color:#166534' : l.status === 'رد شده' ? 'background:#fee2e2;color:#991b1b' : 'background:#fef3c7;color:#92400e';
+    const actions = isAdmin() && l.status === 'در انتظار' ? `<button class="btn btn-success small" onclick="approveLeave('${l.id}')" title="تأیید درخواست">تأیید</button> <button class="btn btn-danger small" onclick="rejectLeave('${l.id}')" title="رد درخواست">رد</button>` : '—';
+    const decision = l.decidedAt ? `${esc(l.decidedBy || 'مدیر')} ـ ${faNum(new Date(l.decidedAt).toLocaleDateString('fa-IR'))}${l.decisionNote ? `<br><small>${esc(l.decisionNote)}</small>` : ''}` : '—';
+    return `<tr><td>${faNum(i+1)}</td><td><strong>${esc(l.personName)}</strong></td><td>${faNum(l.fromJ)}</td><td>${faNum(l.toJ)}</td><td>${esc(l.type)}</td><td>${esc(l.note || '—')}</td><td><span class="chip" style="${badge}">${esc(l.status)}</span></td><td>${decision}</td><td class="no-print">${actions}</td></tr>`;
+  }).join('');
+}
+
+function renderArchive() {
+  const archived = state.records.filter(r => r.archived);
+  $('#archCount').textContent = faNum(archived.length);
+  const tb = $('#archTable');
+  if (!archived.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">آرشیو خالی</td></tr>`; return; }
+  tb.innerHTML = archived.slice().sort((a,b) => (b.archivedAt||0) - (a.archivedAt||0)).map((r,i) => `
+    <tr><td>${faNum(i+1)}</td><td><strong>${esc(r.personName)}</strong></td><td>${faNum(r.dateJ)}</td><td>${fmtTime(r.inTs)}</td><td>${r.outTs ? fmtTime(r.outTs) : '—'}</td><td><span class="tag-archived">${faNum(r.archivedDateJ||'—')}</span></td><td class="no-print"><button class="btn btn-ghost small" onclick="restoreRecord('${r.id}')">↩</button></td></tr>
+  `).join('');
+}
+
+function renderPersonOptions() {
+  const sel = $('#rPerson');
+  if (sel) {
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">همه</option>' + state.people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    sel.value = cur;
+  }
+  const roleSel = $('#rRole');
+  if (roleSel) { const curRole = roleSel.value; roleSel.innerHTML = '<option value="">همه</option>' + ROLES.map(r => `<option value="${r}">${r}</option>`).join(''); roleSel.value = curRole; }
+  const monthlySel = $('#mPerson');
+  if (monthlySel) {
+    const old = monthlySel.value;
+    const people = isAdmin() ? state.people : state.people.filter(p => p.id === currentUser?.personId);
+    monthlySel.innerHTML = people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    monthlySel.value = people.some(p => p.id === old) ? old : (currentUser?.personId || people[0]?.id || '');
+    monthlySel.disabled = !isAdmin();
+  }
+  const monthSel = $('#mMonth');
+  if (monthSel && !monthSel.options.length) monthSel.innerHTML = MONTHS.map((m,i) => `<option value="${i+1}">${m}</option>`).join('');
+  if ($('#mYear') && !$('#mYear').value) $('#mYear').value = todayJ().slice(0,4);
+  if (monthSel && !monthSel.value) monthSel.value = String(Number(todayJ().split('/')[1]));
+}
+
+function jalaliMonthCalendar(year, month) {
+  const prefix = `${String(year).padStart(4,'0')}/${pad2(month)}/`;
+  const start = new Date(Number(year) + 621, 0, 1, 12, 0, 0, 0);
+  const days = [];
+  for (let i = 0; i < 460; i++) {
+    const d = new Date(start.getFullYear(), 0, 1 + i, 12, 0, 0, 0);
+    const ts = d.getTime(), dateJ = jalaliOfTs(ts);
+    if (dateJ.startsWith(prefix)) days.push({ dateJ, ts, weekday: d.getDay(), weekdayName: WEEKDAYS[d.getDay()] });
+  }
+  return days;
+}
+function getMonthlyReportData() {
+  const personId = $('#mPerson')?.value;
+  const year = Number(enNum($('#mYear')?.value || todayJ().slice(0,4)));
+  const month = Number(enNum($('#mMonth')?.value || todayJ().split('/')[1]));
+  if (!personId || !Number.isInteger(year) || year < 1300 || year > 1500 || !Number.isInteger(month) || month < 1 || month > 12) return null;
+  const person = state.people.find(p => p.id === personId);
+  if (!person) return null;
+  const prefix = `${String(year).padStart(4,'0')}/${pad2(month)}/`;
+  const nowDate = todayJ();
+  const calendar = jalaliMonthCalendar(year, month).filter(d => d.dateJ <= nowDate);
+  const records = state.records.filter(r => r.personId === personId && !r.archived && String(r.dateJ || '').startsWith(prefix));
+  const leaves = state.leaves.filter(l => l.personId === personId && l.status === 'تأیید شده');
+  const rows = calendar.map(day => {
+    const dayRecords = records.filter(r => r.dateJ === day.dateJ).sort((a,b) => a.inTs - b.inTs);
+    const assignedShift = getShift(person.shiftId);
+    const workdays = Array.isArray(assignedShift.workdays) ? assignedShift.workdays : [0,1,2,3,4,6];
+    const isHoliday = (state.holidays || []).includes(day.dateJ);
+    const isWorkday = workdays.includes(day.weekday) && !isHoliday;
+    const leave = isWorkday && leaves.some(l => normalizeJDate(l.fromJ) <= day.dateJ && normalizeJDate(l.toJ) >= day.dateJ);
+    let workMs = 0, late = 0, overtime = 0;
+    dayRecords.forEach(r => {
+      workMs += Math.max(0, (r.outTs || Date.now()) - r.inTs);
+      const c = calcAttendance(r, r.shiftSnapshot || assignedShift);
+      late += c.late; overtime += c.overtime;
+    });
+    const present = dayRecords.length > 0;
+    let status = present ? 'حاضر' : leave ? 'مرخصی' : !isWorkday ? 'تعطیل' : day.dateJ === nowDate ? 'در حال انجام' : 'غایب';
+    return { ...day, isWorkday, dayRecords, present, leave: !present && leave, workMs, late, overtime, status };
+  }).filter(r => r.isWorkday || r.present || r.leave);
+  const presentDays = rows.filter(r => r.present).length;
+  const leaveDays = rows.filter(r => r.leave).length;
+  const absentDays = rows.filter(r => r.status === 'غایب').length;
+  const totalMs = rows.reduce((a,r) => a + r.workMs, 0);
+  const lateMin = rows.reduce((a,r) => a + r.late, 0);
+  const overtimeMin = rows.reduce((a,r) => a + r.overtime, 0);
+  return { person, year, month, rows, presentDays, leaveDays, absentDays, totalMs, lateMin, overtimeMin, records };
+}
+function renderMonthlyReport() {
+  const data = getMonthlyReportData();
+  if (!data) {
+    if ($('#monthlyReportBody')) $('#monthlyReportBody').innerHTML = '<tr><td colspan="8" class="empty">ابتدا یک کارمند و ماه معتبر انتخاب کنید.</td></tr>';
+    if ($('#monthlyReportTitle')) $('#monthlyReportTitle').textContent = 'خلاصه کارکرد ماهانه';
+    if ($('#monthlyReportMeta')) $('#monthlyReportMeta').textContent = '—';
+    ['mTotalWork','mPresentDays','mAbsentDays','mLeaveDays','mLateTotal','mOvertimeTotal'].forEach(id => { const el=$('#'+id); if(el) el.textContent='۰'; });
+    return;
+  }
+  const person = data.person;
+  $('#monthlyReportTitle').textContent = `گزارش کارکرد ${person.name}`;
+  $('#monthlyReportMeta').textContent = `${MONTHS[data.month-1]} ${faNum(data.year)}`;
+  $('#mTotalWork').textContent = fmtDur(data.totalMs);
+  $('#mPresentDays').textContent = faNum(data.presentDays);
+  $('#mAbsentDays').textContent = faNum(data.absentDays);
+  $('#mLeaveDays').textContent = faNum(data.leaveDays);
+  $('#mLateTotal').textContent = fmtMin(data.lateMin);
+  $('#mOvertimeTotal').textContent = fmtMin(data.overtimeMin);
+  $('#mDailyCount').textContent = `${faNum(data.rows.length)} روز در گزارش`;
+  const tb = $('#monthlyReportBody');
+  if (!data.rows.length) { tb.innerHTML = '<tr><td colspan="8" class="empty">برای این ماه روز کاری ثبت‌شده‌ای وجود ندارد.</td></tr>'; return; }
+  tb.innerHTML = data.rows.map(r => {
+    const first = r.dayRecords[0], last = r.dayRecords[r.dayRecords.length-1];
+    const statusStyle = r.status === 'حاضر' ? 'background:#dcfce7;color:#166534' : r.status === 'غایب' ? 'background:#fee2e2;color:#991b1b' : r.status === 'مرخصی' ? 'background:#e0e7ff;color:#3730a3' : 'background:#fef3c7;color:#92400e';
+    return `<tr><td>${faNum(r.dateJ)}</td><td>${r.weekdayName}</td><td>${first ? fmtTime(first.inTs) : '—'}</td><td>${last?.outTs ? fmtTime(last.outTs) : last ? 'باز' : '—'}</td><td>${r.workMs ? fmtDur(r.workMs) : '۰۰:۰۰'}</td><td>${r.late ? fmtMin(r.late) : '—'}</td><td>${r.overtime ? fmtMin(r.overtime) : '—'}</td><td><span class="chip" style="${statusStyle}">${r.status}</span></td></tr>`;
+  }).join('');
+}
+function exportMonthlyExcel() {
+  const data = getMonthlyReportData();
+  if (!data) { toast('ابتدا کارمند و ماه را انتخاب کنید.', 'warn'); return; }
+  if (typeof XLSX === 'undefined') { toast('کتابخانه Excel بارگذاری نشده است.', 'err'); return; }
+  const summary = [['گزارش کارکرد ماهانه کاربان'], ['کارمند', data.person.name], ['ماه', `${MONTHS[data.month-1]} ${data.year}`], ['مجموع کارکرد', durPlain(data.totalMs)], ['روزهای حضور', data.presentDays], ['روزهای غیبت', data.absentDays], ['مرخصی تأییدشده', data.leaveDays], ['مجموع تأخیر', minToHM(data.lateMin)], ['مجموع اضافه‌کاری', minToHM(data.overtimeMin)], ['مبنای روز کاری', 'طبق روزهای کاری شیفت تخصیص‌یافته؛ تعطیلات تعریف‌شده کسر شده‌اند.']];
+  const detail = [['تاریخ','روز هفته','اولین ورود','آخرین خروج','مجموع کارکرد','تأخیر','اضافه‌کاری','وضعیت']];
+  data.rows.forEach(r => { const first=r.dayRecords[0], last=r.dayRecords[r.dayRecords.length-1]; detail.push([r.dateJ,r.weekdayName,first?timePlain(first.inTs):'',last?.outTs?timePlain(last.outTs):last?'باز':'',durPlain(r.workMs),minToHM(r.late),minToHM(r.overtime),r.status]); });
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.aoa_to_sheet(summary); ws1['!cols']=[{wch:26},{wch:48}];
+  const ws2 = XLSX.utils.aoa_to_sheet(detail); ws2['!cols']=detail[0].map(()=>({wch:18}));
+  XLSX.utils.book_append_sheet(wb,ws1,'خلاصه ماهانه'); XLSX.utils.book_append_sheet(wb,ws2,'جزئیات روزانه');
+  XLSX.writeFile(wb, `کاربان-کارکرد-${data.person.name}-${data.year}-${pad2(data.month)}.xlsx`);
+  toast('گزارش Excel آماده شد.', 'ok');
+}
+async function exportMonthlyPDF() {
+  const data = getMonthlyReportData();
+  if (!data) { toast('ابتدا کارمند و ماه را انتخاب کنید.', 'warn'); return; }
+  const area = document.getElementById('monthlyReportPrintArea');
+  if (typeof html2canvas === 'undefined' || !window.jspdf) { toast('کتابخانه PDF بارگذاری نشده است.', 'err'); return; }
+  toast('در حال ساخت PDF...', 'warn');
+  try {
+    const canvas = await html2canvas(area, { scale: 2, backgroundColor: '#fff', useCORS: true });
+    const img = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p','mm','a4');
+    const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
+    const imgW = pageW - 16, imgH = canvas.height * imgW / canvas.width;
+    let heightLeft = imgH, position = 8;
+    pdf.addImage(img,'PNG',8,position,imgW,imgH);
+    heightLeft -= pageH - 16;
+    while (heightLeft > 0) { position = heightLeft - imgH + 8; pdf.addPage(); pdf.addImage(img,'PNG',8,position,imgW,imgH); heightLeft -= pageH - 16; }
+    pdf.save(`کاربان-کارکرد-${data.person.name}-${data.year}-${pad2(data.month)}.pdf`);
+    toast('گزارش PDF آماده شد.', 'ok');
+  } catch (e) { console.error(e); toast('ساخت PDF ناموفق بود.', 'err'); }
+}
+
+function getFilteredRecords() {
+  const pid = $('#rPerson').value, role = $('#rRole').value;
+  const from = normalizeJDate($('#rFrom').value), to = normalizeJDate($('#rTo').value);
+  const txt = enNum($('#rText').value.trim()).toLowerCase();
+  return state.records.filter(r => {
+    if (r.archived) return false;
+    if (pid && r.personId !== pid) return false;
+    if (role && r.role !== role) return false;
+    if (from && r.dateJ < from) return false;
+    if (to && r.dateJ > to) return false;
+    if (txt) { const hay = (r.personName + ' ' + (r.role||'') + ' ' + Object.values(r.fields||{}).join(' ')).toLowerCase(); if (!hay.includes(txt)) return false; }
+    return true;
+  }).sort((a,b) => b.inTs - a.inTs);
+}
+
+function renderReport() {
+  const rows = getFilteredRecords();
+  const fieldTitles = state.fields.map(f => f.title);
+  const head = ['#','نام','سمت','پروژه',...fieldTitles,'تاریخ','روز','ورود','خروج','مدت','تأخیر','اضافه‌کاری','عملیات'];
+  $('#reportHead').innerHTML = '<tr>' + head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
+  if (!rows.length) { $('#reportBody').innerHTML = `<tr><td colspan="${head.length}" class="empty">رکوردی یافت نشد</td></tr>`; $('#reportSummary').textContent = '۰ رکورد'; return; }
+  $('#reportBody').innerHTML = rows.map((r,i) => {
+    const shift = r.shiftSnapshot || getShift(); const c = calcAttendance(r, shift);
+    const proj = state.projects.find(p => p.id === r.projectId);
+    const cells = [faNum(i+1), `<strong>${esc(r.personName)}</strong>`, `<span class="chip role-chip" style="background:${ROLE_COLORS[r.role]||'#94a3b8'}22;color:${ROLE_COLORS[r.role]||'#475569'}">${esc(r.role||'—')}</span>`, proj ? esc(proj.name) : '—', ...fieldTitles.map(t => esc((r.fields && r.fields[t]) || '—')), faNum(r.dateJ), WEEKDAYS[new Date(r.inTs).getDay()], fmtTime(r.inTs), r.outTs ? fmtTime(r.outTs) : 'حاضر', r.outTs ? fmtDur(r.outTs - r.inTs) : '—', c.late > 0 ? `<span style="color:#dc2626">${fmtMin(c.late)}</span>` : '—', c.overtime > 0 ? `<span style="color:#16a34a">${fmtMin(c.overtime)}</span>` : '—', `<button class="btn-icon no-print" onclick="openEditModal('${r.id}')" ${isAdmin()?'':'disabled'}>✏️</button>`];
+    return '<tr>' + cells.map(cc => `<td>${cc}</td>`).join('') + '</tr>';
+  }).join('');
+  let totalMin = 0; rows.forEach(r => { if (r.outTs) totalMin += Math.floor((r.outTs - r.inTs) / 60000); });
+  $('#reportSummary').textContent = `${faNum(rows.length)} رکورد | ${fmtMin(totalMin)}`;
+}
+
+function resetFilters() { ['rPerson','rRole','rFrom','rTo','rText'].forEach(id => $('#'+id).value = ''); renderReport(); }
+function setTodayFilter() { const t = todayJ(); $('#rFrom').value = t; $('#rTo').value = t; renderReport(); }
+
+function openUserEdit(personId) {
+  const data = state.people.find(x => x.id === personId); if (!data) return;
+  const user = state.users.find(u => u.personId === personId);
+  $('#uePersonId').value = personId; $('#ueName').value = data.name; $('#ueRole').value = data.role;
+  $('#ueUsername').value = user?.username || ''; $('#uePassword').value = '';
+  $('#ueShift').innerHTML = state.shifts.map(s => `<option value="${s.id}" ${s.id === data.shiftId ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  if (!state.projects.length) $('#ueProjectsList').innerHTML = '<span class="muted small">پروژه‌ای نیست</span>';
+  else $('#ueProjectsList').innerHTML = state.projects.map(p => `<label style="display:flex;align-items:center;gap:5px;background:#fff;padding:5px 10px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;font-size:12px"><input type="checkbox" value="${p.id}" ${(data.projectIds||[]).includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('');
+  $('#ueFieldsArea').innerHTML = state.fields.map(f => `<label class="field"><span>${esc(f.title)}</span><input type="text" data-ue-field="${esc(f.title)}" value="${esc(data.fields[f.title] || '')}"></label>`).join('');
+  $('#userEditModal').style.display = 'flex';
+}
+function closeUserEdit() { $('#userEditModal').style.display = 'none'; }
+function deleteUser(personId, name) { if (!confirm(`حذف «${name}»؟`)) return; if (!confirm('تأیید نهایی؟')) return; state.people = state.people.filter(x => x.id !== personId); state.users = state.users.filter(x => x.personId !== personId); state.records = state.records.filter(x => x.personId !== personId); state.leaves = state.leaves.filter(x => x.personId !== personId); save(); renderAll(); toast(`«${name}» حذف شد`, 'warn'); }
+
+function renderProjects() {
+  const tbody = $('#projectsTable'); if (!tbody) return;
+  $('#projectsCount').textContent = faNum(state.projects.length);
+  if (!state.projects.length) { tbody.innerHTML = `<tr><td colspan="6" class="empty">پروژه‌ای نیست</td></tr>`; return; }
+  const colors = { 'فعال':'background:#dcfce7;color:#166534', 'پایان یافته':'background:#e0e7ff;color:#3730a3', 'متوقف':'background:#fee2e2;color:#991b1b' };
+  tbody.innerHTML = state.projects.map((p,i) => {
+    const memberCount = state.people.filter(person => (person.projectIds || []).includes(p.id)).length;
+    return `<tr><td>${faNum(i+1)}</td><td><strong>${esc(p.name)}</strong></td><td>${p.code ? '<code>' + esc(p.code) + '</code>' : '—'}</td><td><span class="chip" style="${colors[p.status]||''}">${esc(p.status)}</span></td><td><span class="badge">${faNum(memberCount)} نفر</span></td><td class="no-print"><button class="btn btn-ghost small" onclick="editProject('${p.id}')">✏️</button><button class="btn btn-danger small" onclick="deleteProject('${p.id}', '${esc(p.name).replace(/'/g, "\\'")}')">🗑</button></td></tr>`;
+  }).join('');
+}
+function editProject(id) {
+  const p = state.projects.find(x => x.id === id); if (!p) return;
+  $('#projId').value = p.id; $('#projName').value = p.name; $('#projCode').value = p.code || '';
+  $('#projClient').value = p.client || ''; $('#projStart').value = p.startDate || '';
+  $('#projEnd').value = p.endDate || ''; $('#projStatus').value = p.status; $('#projDesc').value = p.description || '';
+  $('#projectFormTitle').textContent = 'ویرایش پروژه'; $('#projSubmitBtn').textContent = 'ذخیره'; $('#projCancelBtn').style.display = '';
+}
+function resetProjectForm() { $('#projectForm').reset(); $('#projId').value = ''; $('#projectFormTitle').textContent = 'افزودن پروژه'; $('#projSubmitBtn').textContent = 'افزودن'; $('#projCancelBtn').style.display = 'none'; }
+function deleteProject(id, name) { if (!confirm(`حذف پروژه «${name}»؟`)) return; state.projects = state.projects.filter(x => x.id !== id); state.people.forEach(p => { p.projectIds = (p.projectIds || []).filter(pid => pid !== id); }); save(); renderAll(); toast('حذف شد', 'warn'); }
+
+/* ══════════════════════════════════════════════════════════════
+   Actions
+   ══════════════════════════════════════════════════════════════ */
+async function clockIn(personId) {
+  const p = state.people.find(x => x.id === personId); if (!p) return;
+  if (!isAdmin() && currentUser.personId !== personId) { toast('فقط برای خودتان', 'err'); return; }
+  const open = state.records.find(r => r.personId === personId && !r.outTs && !r.archived);
+  if (open) { toast('ابتدا خروج را ثبت کنید', 'warn'); return; }
+  const ts = Date.now(); const shift = getShift(p.shiftId);
+  state.records.push({ id: uid(), personId: p.id, personName: p.name, role: p.role, fields: { ...(p.fields || {}) }, dateJ: jalaliOfTs(ts), inTs: ts, outTs: null, shiftSnapshot: { ...shift }, editHistory: [], archived: false });
+  if (!isAdmin()) state.records[state.records.length - 1].uid = fbAuth.currentUser.uid;
+  save();
+  if (!isAdmin()) await cloudSavePersonal();
+  renderAll(); toast(`ورود «${p.name}» ثبت شد`, 'ok');
+}
+async function clockOut(personId) {
+  const p = state.people.find(x => x.id === personId);
+  const open = state.records.find(r => r.personId === personId && !r.outTs && !r.archived);
+  if (!open) { toast('رکورد باز یافت نشد', 'warn'); return; }
+  if (!isAdmin() && currentUser.personId !== personId) { toast('دسترسی ندارید', 'err'); return; }
+  open.outTs = Date.now(); save();
+  if (!isAdmin()) await cloudSavePersonal();
+  renderAll(); toast(`خروج «${p ? p.name : open.personName}» ثبت شد`, 'ok');
+}
+function openEditModal(recordId) { const r = state.records.find(x => x.id === recordId); if (!r || !isAdmin()) return; $('#editId').value = recordId; $('#editPerson').value = r.personName; $('#editIn').value = timePlain(r.inTs); $('#editOut').value = r.outTs ? timePlain(r.outTs) : ''; $('#editModal').style.display = 'flex'; }
+function closeEditModal() { $('#editModal').style.display = 'none'; }
+function archiveRecord(id) { if (!isAdmin() || !confirm('آرشیو شود؟')) return; const r = state.records.find(x => x.id === id); if (!r) return; r.archived = true; r.archivedAt = Date.now(); r.archivedDateJ = todayJ(); save(); renderAll(); toast('آرشیو شد', 'warn'); }
+function restoreRecord(id) { const r = state.records.find(x => x.id === id); if (!r) return; r.archived = false; delete r.archivedAt; delete r.archivedDateJ; save(); renderAll(); toast('بازگردانده شد', 'ok'); }
+function saveShiftCalendar() {
+  const raw = $('#shiftHolidays')?.value || '';
+  const dates = raw.split(/\r?\n|[,،;]/).map(normalizeJDate).filter(Boolean);
+  const invalid = dates.filter(d => !/^\d{4}\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/.test(d));
+  if (invalid.length) { toast('فرمت یکی از تاریخ‌ها معتبر نیست.', 'err'); return; }
+  state.holidays = [...new Set(dates)].sort(); save(); renderAll(); toast('تقویم تعطیلات ذخیره شد.', 'ok');
+}
+function delShift(id) { if (state.shifts.length <= 1) { toast('حداقل یک شیفت', 'warn'); return; } if (!confirm('حذف شیفت؟')) return; state.shifts = state.shifts.filter(s => s.id !== id); save(); renderAll(); toast('حذف شد', 'warn'); }
+function delField(id) { if (!confirm('حذف فیلد؟')) return; state.fields = state.fields.filter(f => f.id !== id); save(); renderAll(); toast('حذف شد', 'warn'); }
+async function decideLeave(id, status, decisionNote = '') {
+  const l = state.leaves.find(x => x.id === id);
+  if (!l || !isAdmin() || l.status !== 'در انتظار') return;
+  const decision = { status, decidedAt: Date.now(), decidedBy: currentUser.username, decisionNote: decisionNote.trim() };
+  try {
+    // Update the employee's private Firestore request first; only then update local state.
+    if (l._ownerUid) {
+      await fbDb.collection('users').doc(l._ownerUid).collection('leaves').doc(l.id).update(decision);
+    }
+    Object.assign(l, decision);
+    save();
+    renderAll();
+    toast(status === 'تأیید شده' ? 'درخواست مرخصی تأیید شد.' : 'درخواست مرخصی رد شد.', status === 'تأیید شده' ? 'ok' : 'warn');
+  } catch (err) {
+    toast('ثبت تصمیم در Firebase ناموفق بود: ' + (err.message || 'خطای نامشخص'), 'err');
+  }
+}
+async function approveLeave(id) {
+  if (!isAdmin()) return;
+  if (!confirm('درخواست مرخصی تأیید شود؟')) return;
+  await decideLeave(id, 'تأیید شده');
+}
+async function rejectLeave(id) {
+  if (!isAdmin()) return;
+  const reason = prompt('علت رد درخواست را وارد کنید (اختیاری):');
+  if (reason === null) return;
+  await decideLeave(id, 'رد شده', reason);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Export
+   ══════════════════════════════════════════════════════════════ */
+function exportExcel() {
+  const rows = getFilteredRecords(); if (!rows.length) { toast('رکوردی نیست', 'warn'); return; }
+  const fieldTitles = state.fields.map(f => f.title);
+  const aoa = [['ردیف','نام','سمت','پروژه',...fieldTitles,'تاریخ','روز','ورود','خروج','مدت','تأخیر','اضافه‌کاری']];
+  rows.forEach((r,i) => {
+    const shift = r.shiftSnapshot || getShift(); const c = calcAttendance(r, shift);
+    const proj = state.projects.find(p => p.id === r.projectId);
+    aoa.push([i+1, r.personName, r.role||'—', proj?.name || '', ...fieldTitles.map(t => (r.fields && r.fields[t]) || ''), r.dateJ, WEEKDAYS[new Date(r.inTs).getDay()], timePlain(r.inTs), r.outTs ? timePlain(r.outTs) : '', r.outTs ? durPlain(r.outTs - r.inTs) : '', minToHM(c.late), minToHM(c.overtime)]);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map(() => ({ wch: 15 }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'گزارش');
+  XLSX.writeFile(wb, `کاربان-${todayJ().replace(/\//g,'-')}.xlsx`);
+  toast('Excel آماده شد', 'ok');
+}
+async function exportPDF() {
+  const area = document.getElementById('reportPrintArea'); if (!area) return;
+  toast('در حال ساخت PDF...', 'warn');
+  try {
+    const canvas = await html2canvas(area, { scale: 2, backgroundColor: '#fff' });
+    const img = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p','mm','a4');
+    const pageW = pdf.internal.pageSize.getWidth();
+    const imgW = pageW - 20;
+    const imgH = (canvas.height * imgW) / canvas.width;
+    pdf.addImage(img, 'PNG', 10, 10, imgW, imgH);
+    pdf.save(`گزارش-${todayJ().replace(/\//g,'-')}.pdf`);
+    toast('PDF آماده شد', 'ok');
+  } catch (e) { toast('خطا در PDF', 'err'); }
+}
+function exportCSV() {
+  const rows = getFilteredRecords(); if (!rows.length) { toast('رکوردی نیست', 'warn'); return; }
+  const fieldTitles = state.fields.map(f => f.title);
+  const header = ['ردیف','نام','سمت','پروژه',...fieldTitles,'تاریخ','روز','ورود','خروج','مدت','تأخیر','اضافه‌کاری'];
+  const lines = [header];
+  rows.forEach((r,i) => {
+    const shift = r.shiftSnapshot || getShift(); const c = calcAttendance(r, shift);
+    const proj = state.projects.find(p => p.id === r.projectId);
+    lines.push([i+1, r.personName, r.role||'—', proj?.name || '', ...fieldTitles.map(t => (r.fields && r.fields[t]) || ''), r.dateJ, WEEKDAYS[new Date(r.inTs).getDay()], timePlain(r.inTs), r.outTs ? timePlain(r.outTs) : '', r.outTs ? durPlain(r.outTs - r.inTs) : '', minToHM(c.late), minToHM(c.overtime)]);
+  });
+  const csv = lines.map(l => l.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `کاربان-${todayJ().replace(/\//g,'-')}.csv`;
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('CSV آماده شد', 'ok');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Charts
+   ══════════════════════════════════════════════════════════════ */
+let chartWeeklyInstance = null, chartRolesInstance = null;
+function renderCharts() { renderWeeklyChart(); renderRolesChart(); }
+function renderWeeklyChart() {
+  const ctx = document.getElementById('chartWeekly'); if (!ctx) return;
+  const labels = [], data = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const j = jalaliOfTs(d.getTime()); labels.push(j.split('/').slice(1).join('/')); data.push(state.records.filter(r => r.dateJ === j && !r.archived).length); }
+  if (chartWeeklyInstance) chartWeeklyInstance.destroy();
+  chartWeeklyInstance = new Chart(ctx, { type: 'bar', data: { labels, datasets: [{ label: 'تردد', data, backgroundColor: 'rgba(37,99,235,.85)', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+}
+function renderRolesChart() {
+  const ctx = document.getElementById('chartRoles'); if (!ctx) return;
+  const counts = {}; ROLES.forEach(r => counts[r] = 0);
+  state.people.forEach(p => { if (counts[p.role] !== undefined) counts[p.role]++; });
+  const labels = Object.keys(counts), data = Object.values(counts);
+  const colors = labels.map(l => ROLE_COLORS[l] || '#94a3b8');
+  if (chartRolesInstance) chartRolesInstance.destroy();
+  chartRolesInstance = new Chart(ctx, { type: 'doughnut', data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Vazirmatn', size: 11 } } } } } });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Helpers
+   ══════════════════════════════════════════════════════════════ */
+function showWelcome(user) {
+  const p = state.people.find(x => x.id === user.personId);
+  const name = p ? p.name : (user.displayName || user.username);
+  const role = isAdmin() ? 'مدیر سیستم' : (p ? p.role : 'کاربر');
+  setTimeout(() => toast(`🎉 خوش آمدید ${name} (${role})`, 'ok'), 400);
+}
+function tick() {
+  const d = new Date();
+  const [jy, jm, jd] = toJalali(d.getFullYear(), d.getMonth()+1, d.getDate());
+  const dateTxt = `${WEEKDAYS[d.getDay()]} ${faNum(jd)} ${MONTHS[jm-1]} ${faNum(jy)}`;
+  const timeTxt = faNum(`${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`);
+  ['sideDate','topDate'].forEach(id => { const el = $('#'+id); if (el) el.textContent = dateTxt; });
+  ['sideClock','topClock'].forEach(id => { const el = $('#'+id); if (el) el.textContent = timeTxt; });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Backup local
+   ══════════════════════════════════════════════════════════════ */
+function backupLocal() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup-roshd-${todayJ().replace(/\//g,'-')}.json`; a.click(); URL.revokeObjectURL(a.href); toast('پشتیبان دریافت شد', 'ok'); }
+function restoreLocal(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (!d || !Array.isArray(d.people)) throw new Error('invalid');
+      if (!confirm('داده‌ها جایگزین شوند؟')) return;
+      Object.keys(state).forEach(k => { if (d[k] !== undefined) state[k] = d[k]; });
+      save(); renderAll(); toast('بازیابی شد', 'ok');
+    } catch { toast('فایل نامعتبر', 'err'); }
+  };
+  r.readAsText(f); ev.target.value = '';
+}
+function clearAll() { if (!confirm('کل داده‌ها پاک شوند؟')) return; if (!confirm('آخرین تأیید؟')) return; localStorage.removeItem(LS_KEY); sessionStorage.removeItem(SESSION_KEY); location.reload(); }
+
+/* ══════════════════════════════════════════════════════════════
+   Forms
+   ══════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  load();
+  $$('.auth-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $$('.auth-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active');
+      $$('.auth-form').forEach(f => f.classList.remove('active'));
+      const type = tab.dataset.authTab; $('#' + type + 'Form').classList.add('active');
+    });
+  });
+  loadCaptcha('login'); loadCaptcha('reg');
+  refreshMegaStatus();
+
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('#loginMsg'); msg.className = 'form-msg';
+    if ($('#loginCaptchaInput').value.trim().toUpperCase() !== loginCaptchaCode) { msg.textContent = '❌ کد امنیتی اشتباه'; msg.className = 'form-msg error'; loadCaptcha('login'); $('#loginCaptchaInput').value = ''; return; }
+    msg.textContent = 'در حال بررسی حساب و آماده‌سازی اطلاعات...';
+    showLoader(true, 'در حال احراز هویت و دریافت اطلاعات سازمانی...');
+    const r = await login($('#loginUser').value.trim(), $('#loginPass').value);
+    if (!r.ok) {
+      showLoader(false);
+      msg.textContent = '❌ ' + r.msg; msg.className = 'form-msg error';
+      loadCaptcha('login'); $('#loginCaptchaInput').value = ''; return;
+    }
+    msg.textContent = 'اطلاعات ورود تأیید شد؛ در حال آماده‌سازی محیط کار...';
+    msg.className = 'form-msg success';
+  });
+
+  $('#registerForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('#registerMsg'); msg.className = 'form-msg';
+    if ($('#regCaptchaInput').value.trim().toUpperCase() !== registerCaptchaCode) { msg.textContent = '❌ کد امنیتی اشتباه'; msg.className = 'form-msg error'; loadCaptcha('reg'); $('#regCaptchaInput').value = ''; return; }
+    const r = await register({ name: $('#regName').value, role: $('#regRole').value, username: $('#regUser').value.trim(), phone: $('#regPhone').value.trim(), email: $('#regEmail').value.trim(), password: $('#regPassword').value, passwordConfirm: $('#regPasswordConfirm').value });
+    if (!r.ok) { msg.textContent = '❌ ' + r.msg; msg.className = 'form-msg error'; loadCaptcha('reg'); return; }
+    msg.textContent = '✅ ثبت‌نام انجام شد. پس از فعال‌سازی حساب توسط مدیر می‌توانید وارد شوید.';
+    msg.className = 'form-msg success';
+    $('#registerForm').reset(); loadCaptcha('reg');
+    toast('ثبت‌نام انجام شد؛ حساب پس از تأیید مدیر فعال می‌شود.', 'ok');
+  });
+
+  $('#editForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = $('#editId').value; const r = state.records.find(x => x.id === id); if (!r) return;
+    const [inH,inM,inS] = $('#editIn').value.split(':').map(Number);
+    const inDate = new Date(r.inTs); inDate.setHours(inH, inM, inS || 0, 0);
+    let outTs = null;
+    if ($('#editOut').value) {
+      const [outH,outM,outS] = $('#editOut').value.split(':').map(Number);
+      const outDate = new Date(r.inTs); outDate.setHours(outH, outM, outS || 0, 0);
+      if (outDate.getTime() < inDate.getTime()) { toast('خروج قبل از ورود', 'err'); return; }
+      outTs = outDate.getTime();
+    }
+    r.editHistory = r.editHistory || [];
+    r.editHistory.push({ at: Date.now(), by: currentUser.username, oldIn: r.inTs, oldOut: r.outTs, newIn: inDate.getTime(), newOut: outTs, reason: $('#editReason').value.trim() });
+    r.inTs = inDate.getTime(); r.outTs = outTs;
+    save(); closeEditModal(); renderAll(); toast('ویرایش شد', 'ok');
+  });
+
+  $('#personForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const fields = {};
+    $$('#dynamicFields input').forEach(inp => { const v = inp.value.trim(); if (v) fields[inp.dataset.ftitle] = v; });
+    const projectIds = Array.from(document.querySelectorAll('#pProjectsList input:checked')).map(x => x.value);
+    const username = $('#pUser').value.trim(), password = $('#pPass').value;
+    const newPerson = { id: uid(), name: $('#pName').value.trim(), role: $('#pRole').value, shiftId: $('#pShift').value, fields, projectIds, createdAt: Date.now() };
+    state.people.push(newPerson);
+    if (username && password) {
+      if (state.users.some(u => u.username === username)) { toast('نام کاربری تکراری', 'err'); state.people.pop(); return; }
+      toast('برای ایجاد حساب ورود، از بخش ثبت‌نام با ایمیل استفاده کنید.', 'warn');
+    }
+    save(); renderAll(); $('#personForm').reset(); toast('فرد اضافه شد', 'ok');
+  });
+
+  $('#userEditForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const personId = $('#uePersonId').value; const p = state.people.find(x => x.id === personId); if (!p) return;
+    p.name = $('#ueName').value.trim(); p.role = $('#ueRole').value; p.shiftId = $('#ueShift').value;
+    const fields = {};
+    document.querySelectorAll('[data-ue-field]').forEach(inp => { const v = inp.value.trim(); if (v) fields[inp.dataset.ueField] = v; });
+    p.fields = fields;
+    p.projectIds = Array.from(document.querySelectorAll('#ueProjectsList input:checked')).map(x => x.value);
+    const username = $('#ueUsername').value.trim(), password = $('#uePassword').value;
+    let user = state.users.find(u => u.personId === personId);
+    if (username) {
+      if (state.users.some(u => u.username === username && u.personId !== personId)) { toast('نام کاربری تکراری', 'err'); return; }
+      if (user) { user.username = username; user.displayName = p.name; }
+      else { toast('ایجاد حساب کاربری فقط از طریق ثبت‌نام Firebase با ایمیل انجام می‌شود.', 'warn'); }
+    } else if (user) { state.users = state.users.filter(u => u.id !== user.id); }
+    save(); closeUserEdit(); renderAll(); toast('ویرایش شد', 'ok');
+  });
+
+  $('#projectForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = $('#projId').value;
+    const data = { name: $('#projName').value.trim(), code: $('#projCode').value.trim(), client: $('#projClient').value.trim(), startDate: $('#projStart').value.trim(), endDate: $('#projEnd').value.trim(), status: $('#projStatus').value, description: $('#projDesc').value.trim() };
+    if (id) { const p = state.projects.find(x => x.id === id); if (p) Object.assign(p, data); toast('پروژه ویرایش شد', 'ok'); }
+    else { state.projects.push({ id: uid(), ...data, createdAt: Date.now() }); toast('پروژه اضافه شد', 'ok'); }
+    save(); resetProjectForm(); renderAll();
+  });
+
+  $('#shiftForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const workdays = $$('input[name="sWorkday"]:checked').map(x => Number(x.value));
+    if (!workdays.length) { toast('حداقل یک روز کاری انتخاب کنید.', 'warn'); return; }
+    if ($('#sStart').value === $('#sEnd').value) { toast('ساعت شروع و پایان شیفت نباید یکسان باشد.', 'warn'); return; }
+    state.shifts.push({ id: uid(), name: $('#sName').value.trim(), start: $('#sStart').value, end: $('#sEnd').value, grace: Math.max(0, Number($('#sGrace').value) || 0), overtimeGrace: Math.max(0, Number($('#sOvertimeGrace').value) || 0), workdays });
+    save(); renderAll(); $('#shiftForm').reset(); $('#sStart').value = '08:00'; $('#sEnd').value = '17:00'; $('#sGrace').value = 15; $('#sOvertimeGrace').value = 0; $$('input[name="sWorkday"]').forEach(x => x.checked = x.value !== '5'); toast('شیفت اضافه شد', 'ok');
+  });
+
+  $('#fieldForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = $('#fTitle').value.trim();
+    if (state.fields.some(f => f.title === t)) { toast('تکراری', 'warn'); return; }
+    state.fields.push({ id: uid(), title: t }); save(); renderAll(); $('#fTitle').value = ''; toast('فیلد اضافه شد', 'ok');
+  });
+
+  $('#leaveForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pid = isAdmin() ? $('#leavePerson').value : currentUser.personId; const p = state.people.find(x => x.id === pid);
+    if (!p) { toast('فرد انتخاب کنید', 'err'); return; }
+    const fromJ = normalizeJDate($('#leaveFrom').value), toJ = normalizeJDate($('#leaveTo').value);
+    if (!fromJ || !toJ || fromJ > toJ) { toast('تاریخ نامعتبر', 'err'); return; }
+    state.leaves.push({ id: uid(), personId: p.id, personName: p.name, uid: isAdmin() ? null : fbAuth.currentUser.uid, _ownerUid: isAdmin() ? null : fbAuth.currentUser.uid, fromJ, toJ, type: $('#leaveType').value, note: $('#leaveNote').value.trim(), status: 'در انتظار', requestedAt: Date.now(), requestedBy: currentUser.username });
+    save();
+    if (!isAdmin()) await cloudSavePersonal();
+    renderAll(); $('#leaveForm').reset(); toast('درخواست مرخصی ثبت شد', 'ok');
+  });
+
+  $('#passForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('#newPass').value !== $('#newPass2').value) { toast('رمزها مطابقت ندارند', 'err'); return; }
+    if ($('#newPass').value.length < 6) { toast('رمز جدید باید حداقل ۶ کاراکتر باشد.', 'err'); return; }
+    try {
+      const credential = firebase.auth.EmailAuthProvider.credential(fbAuth.currentUser.email, $('#oldPass').value);
+      await fbAuth.currentUser.reauthenticateWithCredential(credential);
+      await fbAuth.currentUser.updatePassword($('#newPass').value);
+      toast('رمز عبور Firebase تغییر کرد', 'ok'); $('#passForm').reset();
+    } catch (err) { toast('خطا در تغییر رمز: ' + firebaseAuthError(err), 'err'); }
+  });
+
+  $$('.nav-item').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+  $('#attSearch').addEventListener('input', renderAttendance);
+  $('#userSearch').addEventListener('input', renderUsersTable);
+  ['mPerson','mYear','mMonth'].forEach(id => { const el = $('#'+id); if (el) el.addEventListener('change', renderMonthlyReport); });
+
+  fbAuth.onAuthStateChanged(async fbUser => {
+    if (registeringFirebaseUser) return;
+    if (!fbUser) {
+      cloudReady = false; currentUser = null;
+      $('#authScreen').style.display = 'flex'; $('#app').style.display = 'none';
+      showLoader(false); refreshMegaStatus(); return;
+    }
+    showLoader(true, 'در حال دریافت اطلاعات و آماده‌سازی میزکار...');
+    try {
+      const profileSnap = await fbDb.collection('users').doc(fbUser.uid).get();
+      let profile = profileSnap.exists ? profileSnap.data() : { uid: fbUser.uid, email: fbUser.email, username: (fbUser.email || '').split('@')[0], role: 'user', personId: null, displayName: fbUser.email, active: false, createdAt: Date.now() };
+      if (!profileSnap.exists) await fbDb.collection('users').doc(fbUser.uid).set(profile);
+      if (profile.active === false) { await fbAuth.signOut(); toast('حساب شما هنوز فعال نشده است.', 'warn'); return; }
+      currentUser = { id: fbUser.uid, ...profile };
+      if (currentUser.role === 'admin') {
+        load();
+        await loadCloudState();
+        await ensureProfileInState(profile, fbUser.uid);
+      } else {
+        if (!profile.active || !profile.personId) { await fbAuth.signOut(); toast('حساب فعال یا دارای شناسه پرسنلی نیست.', 'warn'); return; }
+        await loadPersonalState(profile, fbUser.uid);
+      }
+      $('#authScreen').style.display = 'none'; $('#app').style.display = 'flex';
+      applyRoleUI(); renderAll(); refreshMegaStatus();
+      showWelcome(currentUser);
+    } catch (err) {
+      toast('خطا در دریافت اطلاعات ابری: ' + err.message, 'err');
+      $('#authScreen').style.display = 'flex'; $('#app').style.display = 'none';
+    } finally {
+      showLoader(false);
+    }
+  });
+  tick();
+  setInterval(tick, 1000);
+  setInterval(() => { if ($('#app').style.display !== 'none') { renderDashboard(); renderTodayTable(); } }, 30000);
+});
+</script>
+</body>
+</html>
